@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% block title %}StyleAI — Virtual Try-On{% endblock %}
+
+{% block body %}
+<!-- Navbar -->
+<nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-sm">
+  <div class="h-16 flex items-center px-5 justify-between">
+    <div class="flex items-center gap-2 font-poppins font-bold text-xl">
+      <span class="text-2xl animate-float">👗</span>
+      <span>Style<span class="grad-text">AI</span></span>
+    </div>
+    <a href="{{ back_url }}" class="text-sm font-semibold text-gray-500 hover:text-accent transition-colors border border-gray-200 hover:border-accent px-4 py-2 rounded-xl">← Back</a>
+  </div>
+</nav>
+
+<div class="flex">
+  {% include '_sidebar.html' %}
+
+  <main class="flex-1 bg-beige p-4 md:p-6 min-h-[calc(100vh-4rem)]" id="tryon-main">
+    <div class="max-w-5xl mx-auto">
+
+      <!-- Header -->
+      <div class="text-center mb-7 animate-fade-up">
+        <div class="inline-flex items-center gap-2 bg-accent-light text-accent text-sm font-bold px-5 py-2 rounded-full mb-4">
+          🪞 Virtual Try-On — Powered by IDM-VTON
+        </div>
+        <h2 class="font-poppins font-bold text-2xl md:text-3xl">See how it looks on <em>you</em></h2>
+        <p class="text-gray-500 mt-2 text-sm">Upload your photo · AI overlays the outfit · Face &amp; body preserved ✨</p>
+      </div>
+
+      <!-- 3-Panel grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+        <!-- Panel 1: Outfit -->
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden animate-fade-up d1">
+          <div class="flex items-center gap-2.5 px-5 py-4 border-b border-gray-100">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-xs font-black">1</div>
+            <div><h3 class="font-bold text-sm">Selected Outfit</h3><p class="text-xs text-gray-400">From recommendations</p></div>
+          </div>
+          <div class="p-5">
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-purple-50 to-pink-50 relative">
+              <img src="/{{ outfit_image }}"
+                   alt="{{ outfit_name }}"
+                   class="w-full h-full object-cover object-top"
+                   onerror="this.src='{{ url_for('static', filename='images/outfit_placeholder.jpg') }}'"/>
+              {% if profile and profile.usual_size %}
+              <div class="absolute top-3 right-3 bg-white rounded-full px-2.5 py-1 text-xs font-bold text-accent shadow-sm border border-accent/20">
+                ML: {{ profile.usual_size }}
+              </div>
+              {% endif %}
+            </div>
+            <p class="text-center text-sm font-semibold text-gray-700 mt-3">{{ outfit_name }}</p>
+            <p class="text-center text-xs text-gray-400 mt-1">💡 Best: flat-lay or white background photos</p>
+          </div>
+        </div>
+
+        <!-- Panel 2: Upload -->
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden animate-fade-up d2">
+          <div class="flex items-center gap-2.5 px-5 py-4 border-b border-gray-100">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-xs font-black">2</div>
+            <div><h3 class="font-bold text-sm">Your Photo &amp; Style</h3><p class="text-xs text-gray-400">Full-body, front-facing</p></div>
+          </div>
+          <div class="p-5 space-y-4">
+
+            {% if user_image_url %}
+            <!-- After generation: show saved user photo -->
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden">
+              <img src="{{ user_image_url }}" class="w-full h-full object-cover object-top rounded-2xl" alt="Your photo"/>
+            </div>
+            <form method="POST" action="{{ url_for('tryon') }}" enctype="multipart/form-data" id="tryon-form">
+              <input type="hidden" name="outfit_image" value="{{ outfit_image }}"/>
+              <input type="hidden" name="outfit_name"  value="{{ outfit_name }}"/>
+              <input type="file" name="user_image" id="user-image-input" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewPhoto(this)"/>
+              <label for="user-image-input" class="flex items-center justify-center gap-2 w-full border-2 border-dashed border-gray-200 hover:border-accent hover:bg-accent-light rounded-xl py-3 text-sm font-semibold text-gray-500 hover:text-accent transition-all cursor-pointer">
+                🔄 Re-upload Photo
+              </label>
+              <img id="user-preview" class="hidden w-full aspect-[3/4] object-cover object-top rounded-2xl mt-3" alt="Preview"/>
+              <button type="submit" class="mt-3 w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 rounded-2xl shadow-accent transition-all hover:-translate-y-0.5 active:scale-95" id="tryon-submit">
+                ✨ Generate Again
+              </button>
+            </form>
+
+            {% else %}
+            <!-- Initial state: full upload form -->
+            <form method="POST" action="{{ url_for('tryon') }}" enctype="multipart/form-data" id="tryon-form">
+              <input type="hidden" name="outfit_image" value="{{ outfit_image }}"/>
+              <input type="hidden" name="outfit_name"  value="{{ outfit_name }}"/>
+              <input type="file" name="user_image" id="user-image-input" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewPhoto(this)"/>
+
+              <label for="user-image-input" id="drop-zone"
+                class="drop-zone aspect-[3/4] rounded-2xl flex flex-col items-center justify-center gap-3 text-gray-400 cursor-pointer hover:text-accent"
+                ondragover="this.classList.add('drag-over');event.preventDefault()"
+                ondragleave="this.classList.remove('drag-over')"
+                ondrop="handleDrop(event)">
+                <span class="text-4xl" id="upload-icon">🖼️</span>
+                <div class="text-center">
+                  <p class="text-sm font-semibold" id="upload-label">Click or drag &amp; drop</p>
+                  <p class="text-xs text-gray-400">JPG, PNG, WEBP</p>
+                </div>
+              </label>
+              <img id="user-preview" class="hidden w-full aspect-[3/4] object-cover object-top rounded-2xl mt-3" alt="Your photo preview"/>
+
+              <!-- Photo tips -->
+              <div class="bg-accent-light/60 rounded-xl p-3 space-y-1 mt-3">
+                <p class="text-xs font-bold text-accent">📸 Tips for best results</p>
+                <p class="text-xs text-gray-500">✅ Full body, standing straight</p>
+                <p class="text-xs text-gray-500">✅ Arms slightly away from body</p>
+                <p class="text-xs text-gray-500">✅ Good lighting, front-facing</p>
+                <p class="text-xs text-red-400">❌ No crossed arms or seated poses</p>
+              </div>
+
+              <button type="submit" id="tryon-submit"
+                class="mt-4 w-full bg-accent hover:bg-accent-dark text-white font-bold py-3.5 rounded-2xl shadow-accent transition-all hover:-translate-y-0.5 active:scale-95">
+                ✨ Generate Try-On
+              </button>
+              <p class="text-center text-xs text-gray-400 mt-2 flex items-center justify-center gap-1">🤖 IDM-VTON model · face preserved ✨</p>
+            </form>
+            {% endif %}
+
+          </div>
+        </div>
+
+        <!-- Panel 3: Result -->
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden animate-fade-up d3">
+          <div class="flex items-center gap-2.5 px-5 py-4 border-b border-gray-100">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-xs font-black">3</div>
+            <div><h3 class="font-bold text-sm">AI Try-On Result</h3><p class="text-xs text-gray-400">Personalised output</p></div>
+          </div>
+          <div class="p-5" id="result-panel-body">
+            {% if result_url %}
+              <!-- Success result -->
+              <img src="{{ result_url }}" alt="Try-On Result" class="w-full aspect-[3/4] object-cover object-top rounded-2xl"/>
+              <a href="{{ result_url }}" download="tryon_result.jpg"
+                 class="flex items-center justify-center gap-2 mt-3 w-full border border-gray-200 rounded-xl py-2.5 text-sm font-semibold hover:border-accent hover:text-accent transition-all">
+                ⬇️ Download Result
+              </a>
+
+            {% elif error_msg %}
+              <!-- Error state -->
+              <div class="aspect-[3/4] rounded-2xl bg-red-50 border border-red-200 flex flex-col items-center justify-center gap-3 text-center px-4">
+                <span class="text-4xl">⚠️</span>
+                <p class="font-bold text-red-700">Generation Failed</p>
+                <p class="text-xs text-red-500">{{ error_msg }}</p>
+              </div>
+
+            {% else %}
+              <!-- Placeholder -->
+              <div class="aspect-[3/4] rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center gap-3 text-gray-400">
+                <span class="text-5xl opacity-25">✨</span>
+                <p class="text-sm font-medium text-center px-4">Result appears here</p>
+                <div class="text-xs text-gray-400 text-center space-y-1">
+                  <p>① Upload your photo</p>
+                  <p>② Outfit auto-selected</p>
+                  <p>③ Face preserved ✨</p>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+      </div><!-- end grid -->
+
+      <!-- Before/After (shown only when result exists) -->
+      {% if result_url and user_image_url %}
+      <div class="mt-8 bg-white rounded-3xl shadow-card p-6 animate-fade-up">
+        <h3 class="font-bold text-lg mb-5 text-center">📸 Before / After Comparison</h3>
+        <div class="grid grid-cols-2 gap-5">
+          <div class="text-center">
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden bg-gray-50 mb-3">
+              <img src="{{ user_image_url }}" alt="Before" class="w-full h-full object-cover object-top"/>
+            </div>
+            <p class="text-sm font-semibold text-gray-600">Your Photo</p>
+          </div>
+          <div class="text-center">
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-accent/10 to-pink-500/10 mb-3">
+              <img src="{{ result_url }}" alt="After" class="w-full h-full object-cover object-top"/>
+            </div>
+            <p class="text-sm font-semibold text-accent">With Outfit ✨</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </main>
+</div>
+
+<script>
+  /* ── Photo preview ── */
+  function previewPhoto(input) {
+    const file = input.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const preview = document.getElementById('user-preview');
+      const zone    = document.getElementById('drop-zone');
+      preview.src   = ev.target.result;
+      preview.classList.remove('hidden');
+      if(zone) zone.classList.add('hidden');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('drop-zone')?.classList.remove('drag-over');
+    const file = e.dataTransfer?.files?.[0];
+    if(file) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      document.getElementById('user-image-input').files = dt.files;
+      previewPhoto(document.getElementById('user-image-input'));
+    }
+  }
+
+  /* ── On submit ── */
+  document.getElementById('tryon-form').addEventListener('submit', function(e) {
+    const fi = document.getElementById('user-image-input');
+    if(!fi.files || fi.files.length === 0) {
+      e.preventDefault();
+      alert('Please upload your photo first before generating.');
+      return;
+    }
+    const btn = document.getElementById('tryon-submit');
+    btn.innerHTML = '⏳ IDM-VTON generating… (30–90 secs)'; btn.disabled = true;
+
+    /* Show loading state in panel 3 */
+    const body = document.getElementById('result-panel-body');
+    if(body) {
+      body.innerHTML = `
+        <div class="aspect-[3/4] rounded-2xl bg-gradient-to-br from-accent/5 to-pink-500/5 border border-accent/10 flex flex-col items-center justify-center gap-5">
+          <div class="relative w-16 h-16">
+            <div class="absolute inset-0 border-4 border-accent/20 rounded-full"></div>
+            <div class="absolute inset-0 border-4 border-transparent border-t-accent border-r-pink-500 rounded-full animate-spin"></div>
+          </div>
+          <div class="text-center">
+            <p class="text-sm font-bold text-gray-700">🤖 AI styling you…</p>
+            <p class="text-xs text-gray-400 mt-1">Generating your personalised look</p>
+            <p class="text-xs text-gray-400">Takes 30–90 seconds</p>
+          </div>
+          <div class="w-full px-6 space-y-2">
+            <div class="flex items-center gap-2 text-xs text-accent"><span class="w-4 h-4 rounded-full border-2 border-accent flex items-center justify-center text-xs">✓</span><span>Photo uploaded</span></div>
+            <div class="flex items-center gap-2 text-xs text-gray-400"><div class="w-4 h-4 rounded-full border-2 border-gray-300 flex items-center justify-center"><div class="w-2 h-2 rounded-full bg-accent animate-ping"></div></div><span>IDM-VTON processing…</span></div>
+            <div class="flex items-center gap-2 text-xs text-gray-400"><span class="w-4 h-4 rounded-full border-2 border-gray-200"></span><span>Preserving facial features</span></div>
+            <div class="flex items-center gap-2 text-xs text-gray-400"><span class="w-4 h-4 rounded-full border-2 border-gray-200"></span><span>Final render &amp; quality check</span></div>
+          </div>
+        </div>`;
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}StyleAI — Verify Your Email{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex items-center justify-center bg-beige px-4 py-16">
+  <div class="w-full max-w-md">
+
+    <div class="bg-white rounded-3xl shadow-card-lg p-10 text-center animate-fade-up">
+
+      <!-- Icon -->
+      <div
+        class="w-24 h-24 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-5xl mx-auto mb-6 animate-float shadow-accent">
+        📧
+      </div>
+
+      <h1 class="font-poppins font-bold text-2xl mb-2">Check Your Inbox!</h1>
+      <p class="text-gray-500 text-sm leading-relaxed mb-1">
+        We've sent a verification link to
+      </p>
+      <p id="user-email" class="font-semibold text-accent text-sm mb-1">your email</p>
+      <p class="text-gray-400 text-xs mb-7">Click the link in the email, then come back here and click Continue.</p>
+
+      <!-- Alert area -->
+      <div id="verify-error" class="alert-box alert-error   mb-4 hidden text-left"></div>
+      <div id="verify-success" class="alert-box alert-success mb-4 hidden text-left"></div>
+
+      <!-- Steps -->
+      <div class="bg-accent/5 border border-accent/15 rounded-2xl p-4 mb-6 text-left space-y-3">
+        <p class="text-xs font-bold text-accent mb-1">Steps to verify</p>
+        <div class="flex items-start gap-2 text-xs text-gray-600">
+          <span
+            class="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+          <span>Open the email from StyleAI in your inbox <span class="text-gray-400">(check Spam folder
+              too)</span></span>
+        </div>
+        <div class="flex items-start gap-2 text-xs text-gray-600">
+          <span
+            class="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+          <span>Click the <strong>"Verify your email"</strong> link in the email</span>
+        </div>
+        <div class="flex items-start gap-2 text-xs text-gray-600">
+          <span
+            class="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+          <span>Come back here and click <strong>Continue below</strong></span>
+        </div>
+      </div>
+
+      <!-- Continue / verified button -->
+      <button id="continue-btn"
+        class="w-full bg-accent hover:bg-accent-dark text-white font-bold py-3.5 rounded-2xl shadow-accent transition-all hover:-translate-y-0.5 active:scale-95 mb-3"
+        onclick="doCheckVerified()">
+        ✅ I've Verified — Continue
+      </button>
+
+      <!-- Resend button -->
+      <button id="resend-btn"
+        class="w-full border-2 border-gray-200 hover:border-accent text-gray-600 hover:text-accent font-semibold py-3 rounded-2xl transition-all mb-5"
+        onclick="doResend()">
+        🔄 Resend Verification Email
+      </button>
+
+      <a href="{{ url_for('login') }}" class="text-xs text-gray-400 hover:text-accent transition-colors">← Back to Sign
+        In</a>
+    </div>
+
+    <!--<p class="text-center text-xs text-gray-400 mt-4">
+      Already verified?
+      <a href="{{ url_for('login') }}" class="text-accent hover:underline font-medium">Sign In →</a>
+    </p>-->
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const auth = firebase.auth();
+
+  // Show current user's email
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      document.getElementById('user-email').textContent = user.email;
+    }
+  });
+
+  function showError(msg) {
+    const el = document.getElementById('verify-error');
+    el.innerHTML = "⚠️ " + msg;
+    el.classList.remove('hidden');
+    document.getElementById('verify-success').classList.add('hidden');
+  }
+  function showSuccess(msg) {
+    const el = document.getElementById('verify-success');
+    el.innerHTML = "✅ " + msg;
+    el.classList.remove('hidden');
+    document.getElementById('verify-error').classList.add('hidden');
+  }
+
+  async function doCheckVerified() {
+    const btn = document.getElementById('continue-btn');
+    const user = auth.currentUser;
+    const loginUrl = "{{ url_for('login') }}";
+
+    btn.innerHTML = "⏳ Checking…"; btn.disabled = true;
+
+    try {
+      if (!user) {
+        showError('Session expired. Please <a href="' + loginUrl + '" class="underline font-semibold">sign in</a> again to complete verification.');
+        btn.innerHTML = "✅ I've Verified — Continue"; btn.disabled = false;
+        return;
+      }
+
+      // Force reload to get latest email_verified status from Firebase
+      await user.reload();
+      const freshUser = auth.currentUser;
+
+      if (!freshUser.emailVerified) {
+        showError("Email not verified yet. Please click the link in your inbox first. Check your Spam folder too.");
+        btn.innerHTML = "✅ I've Verified — Continue"; btn.disabled = false;
+        return;
+      }
+
+      // Email is verified — sign out from Firebase client and redirect to login
+      await auth.signOut();
+      window.location.href = loginUrl + "?success=Account+verified!+Please+sign+in+to+continue.";
+
+    } catch (err) {
+      showError(err.message);
+      btn.innerHTML = "✅ I've Verified — Continue"; btn.disabled = false;
+    }
+  }
+
+  async function doResend() {
+    const btn = document.getElementById('resend-btn');
+    const user = auth.currentUser;
+    const loginUrl = "{{ url_for('login') }}";
+
+    if (!user) {
+      showError('Session expired. <a href="' + loginUrl + '" class="underline font-semibold">Sign in</a> to resend.');
+      return;
+    }
+
+    btn.innerHTML = "⏳ Sending…"; btn.disabled = true;
+    try {
+      await user.sendEmailVerification();
+      showSuccess("Verification email resent! Check your inbox (and Spam folder).");
+    } catch (err) {
+      if (err.code === 'auth/too-many-requests') {
+        showError("Too many requests. Please wait a few minutes before resending.");
+      } else {
+        showError(err.message);
+      }
+    }
+    // Re-enable after 30s cooldown
+    setTimeout(() => {
+      btn.innerHTML = "🔄 Resend Verification Email";
+      btn.disabled = false;
+    }, 30000);
+  }
+</script>
+{% endblock %}

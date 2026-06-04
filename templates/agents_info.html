@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StyleAI — AI Agents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family:'Inter',sans-serif;min-height:100vh;background:linear-gradient(135deg,#f8f6ff 0%,#fdf4ff 50%,#f0f9ff 100%);color:#1e1b4b;display:flex;flex-direction:column;}
+
+    /* ── layout ── */
+    .page-wrap{max-width:1100px;margin:0 auto;padding:22px 20px 30px;width:100%;flex:1;}
+
+    /* ── back button ── */
+    .back-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #e0d9ff;color:#6C63FF;font-weight:700;font-size:13px;padding:8px 18px;border-radius:50px;text-decoration:none;transition:all .2s;margin-bottom:22px;box-shadow:0 2px 8px rgba(108,99,255,.1);}
+    .back-btn:hover{background:#f0effe;border-color:#6C63FF;transform:translateX(-3px);}
+
+    /* ── header ── */
+    .page-header{text-align:center;margin-bottom:24px;}
+    .badge{display:inline-flex;align-items:center;gap:7px;background:#f0effe;border:1.5px solid #c4b5fd;color:#6C63FF;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:10px;}
+    .page-header h1{font-family:'Poppins',sans-serif;font-size:clamp(22px,3vw,34px);font-weight:800;background:linear-gradient(135deg,#6C63FF,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;margin-bottom:6px;}
+    .page-header p{color:#6b7280;font-size:13px;max-width:520px;margin:0 auto;}
+
+    /* ── pipeline ── */
+    .pipeline{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin-bottom:22px;}
+    .pip-tag{background:#fff;border:1.5px solid #e0d9ff;color:#6b7280;font-size:11px;font-weight:700;padding:5px 13px;border-radius:50px;white-space:nowrap;}
+    .pip-arrow{color:#c4b5fd;font-size:14px;}
+
+    /* ── grid: 3 columns row 1, 2 centred row 2 ── */
+    .agents-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+
+    /* ── single card ── */
+    .agent-card{background:#fff;border:1.5px solid #e8e4ff;border-radius:20px;padding:20px;box-shadow:0 4px 16px rgba(108,99,255,.07);transition:transform .22s,box-shadow .22s;position:relative;overflow:hidden;}
+    .agent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+    .agent-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(108,99,255,.14);}
+
+    .ac-1::before{background:linear-gradient(90deg,#6C63FF,#8b5cf6);}
+    .ac-2::before{background:linear-gradient(90deg,#ec4899,#f43f5e);}
+    .ac-3::before{background:linear-gradient(90deg,#3b82f6,#6366f1);}
+    .ac-4::before{background:linear-gradient(90deg,#10b981,#14b8a6);}
+    .ac-5::before{background:linear-gradient(90deg,#f59e0b,#f97316);}
+
+    .card-header{display:flex;align-items:center;gap:11px;margin-bottom:14px;}
+    .agent-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+    .ic-1{background:linear-gradient(135deg,#ede9fe,#ddd6fe);}.ic-2{background:linear-gradient(135deg,#fce7f3,#fbcfe8);}.ic-3{background:linear-gradient(135deg,#dbeafe,#bfdbfe);}.ic-4{background:linear-gradient(135deg,#d1fae5,#a7f3d0);}.ic-5{background:linear-gradient(135deg,#fef3c7,#fde68a);}
+    .agent-num{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:1px;}
+    .n-1{color:#6C63FF;}.n-2{color:#ec4899;}.n-3{color:#3b82f6;}.n-4{color:#10b981;}.n-5{color:#f59e0b;}
+    .agent-name{font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;color:#1e1b4b;line-height:1.2;}
+
+    /* ── responsibilities ── */
+    .resp-list{list-style:none;display:flex;flex-direction:column;gap:7px;}
+    .resp-list li{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#4b5563;line-height:1.45;}
+    .resp-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+    .d-1{background:#6C63FF;}.d-2{background:#ec4899;}.d-3{background:#3b82f6;}.d-4{background:#10b981;}.d-5{background:#f59e0b;}
+
+    /* ── row 2 centering trick ── */
+    .row2{grid-column:1/-1;display:flex;justify-content:center;gap:16px;}
+    .row2 .agent-card{width:calc((100% - 16px * 2)/3);}
+
+    /* ── footer ── */
+    .footer-note{text-align:center;margin-top:18px;color:#9ca3af;font-size:11px;}
+
+    /* ── fade in ── */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .fade-up{animation:fadeUp .4s ease both;}
+    .d1{animation-delay:.05s}.d2{animation-delay:.1s}.d3{animation-delay:.15s}.d4{animation-delay:.2s}.d5{animation-delay:.25s}.d6{animation-delay:.3s}.d7{animation-delay:.35s}
+
+    @media(max-width:700px){
+      .agents-grid{grid-template-columns:1fr;}
+      .row2{flex-direction:column;}
+      .row2 .agent-card{width:100%;}
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <a href="{{ url_for('login') }}" class="back-btn fade-up">← Back to Login</a>
+
+  <div class="page-header fade-up d1">
+    <div class="badge">🤖 Multi-Agent AI System</div>
+    <h1>5 AI Agents Pipeline</h1>
+    <p>Five specialised agents work together to deliver personalised outfit recommendations.</p>
+  </div>
+
+  <div class="pipeline fade-up d2">
+    {% for agent in agents %}
+    <span class="pip-tag">{{ agent.emoji }} {{ agent.name }}</span>
+    {% if not loop.last %}<span class="pip-arrow">→</span>{% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- Row 1 — 3 agents -->
+  <div class="agents-grid fade-up d3">
+    {% for agent in agents[:3] %}
+    <div class="agent-card ac-{{ agent.number }}">
+      <div class="card-header">
+        <div class="agent-icon ic-{{ agent.number }}">{{ agent.emoji }}</div>
+        <div>
+          <p class="agent-num n-{{ agent.number }}">Agent {{ agent.number }}</p>
+          <h2 class="agent-name">{{ agent.name }}</h2>
+        </div>
+      </div>
+      <ul class="resp-list">
+        {% for resp in agent.responsibilities[:2] %}
+        <li><span class="resp-dot d-{{ agent.number }}"></span><span>{{ resp }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+
+    <!-- Row 2 — 2 agents centred -->
+    <div class="row2">
+      {% for agent in agents[3:] %}
+      <div class="agent-card ac-{{ agent.number }}">
+        <div class="card-header">
+          <div class="agent-icon ic-{{ agent.number }}">{{ agent.emoji }}</div>
+          <div>
+            <p class="agent-num n-{{ agent.number }}">Agent {{ agent.number }}</p>
+            <h2 class="agent-name">{{ agent.name }}</h2>
+          </div>
+        </div>
+        <ul class="resp-list">
+          {% for resp in agent.responsibilities[:2] %}
+          <li><span class="resp-dot d-{{ agent.number }}"></span><span>{{ resp }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <p class="footer-note fade-up d7">StyleAI · Agent-Based Outfit Recommendation System · 5-Agent Pipeline</p>
+</div>
+</body>
+</html>

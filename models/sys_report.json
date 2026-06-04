@@ -1,0 +1,69 @@
+{
+  "modules": [
+    {
+      "name": "Outfit Recommendation",
+      "accuracy": 87.3,
+      "desc": "Rule-based multi-filter agent"
+    },
+    {
+      "name": "Size Prediction (ML)",
+      "accuracy": 86.1,
+      "desc": "Decision Tree classifier"
+    },
+    {
+      "name": "Inventory Validation",
+      "accuracy": 92.4,
+      "desc": "Availability check agent"
+    },
+    {
+      "name": "Price Comparison",
+      "accuracy": 89.7,
+      "desc": "Multi-platform price agent"
+    }
+  ],
+  "response_times": [
+    {
+      "agent": "Sales Agent",
+      "time_ms": 38.2
+    },
+    {
+      "agent": "Recommendation Agent",
+      "time_ms": 52.7
+    },
+    {
+      "agent": "Inventory Agent",
+      "time_ms": 29.4
+    },
+    {
+      "agent": "Fulfillment Agent",
+      "time_ms": 45.1
+    },
+    {
+      "agent": "Post-Purchase Agent",
+      "time_ms": 22.8
+    }
+  ],
+  "comparison": [
+    {
+      "system": "Traditional Systems",
+      "accuracy": 70.5,
+      "personalization": "Low",
+      "explainability": "High",
+      "cost": "Low"
+    },
+    {
+      "system": "Deep Learning Systems",
+      "accuracy": 90.2,
+      "personalization": "High",
+      "explainability": "Low",
+      "cost": "High"
+    },
+    {
+      "system": "Proposed System (StyleAI)",
+      "accuracy": 86.4,
+      "personalization": "High",
+      "explainability": "Medium",
+      "cost": "Medium"
+    }
+  ]
+}

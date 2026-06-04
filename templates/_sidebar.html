@@ -1,0 +1,28 @@
+<!-- templates/_sidebar.html -->
+<aside class="sidebar">
+  <a href="{{ url_for('chat') }}" class="sidebar-link {% if active_page == 'chat' %}active{% endif %}" id="nav-assistant">
+    <span class="text-lg">🤖</span><span>My Assistant</span>
+  </a>
+  <a href="{{ url_for('orders') }}" class="sidebar-link {% if active_page == 'orders' %}active{% endif %}" id="nav-orders">
+    <span class="text-lg">🛒</span><span>My Orders</span>
+  </a>
+  <a href="{{ url_for('wishlist') }}" class="sidebar-link {% if active_page == 'wishlist' %}active{% endif %}" id="nav-wishlist">
+    <span class="text-lg">❤️</span><span>Wishlist</span>
+  </a>
+  <a href="{{ url_for('edit_profile') }}" class="sidebar-link {% if active_page == 'profile' %}active{% endif %}" id="nav-profile">
+    <span class="text-lg">✏️</span><span>Edit Profile</span>
+  </a>
+
+  <div class="sidebar-footer">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="sidebar-avatar">{{ (display_name or user)[0].upper() }}</div>
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-gray-800 truncate">{{ display_name or user.split('@')[0] | capitalize }}</p>
+        <p class="text-xs text-gray-400 truncate">{{ user }}</p>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="flex items-center gap-2 text-xs text-gray-400 hover:text-red-500 transition-colors font-medium" id="sidebar-logout">
+      ← Sign Out
+    </a>
+  </div>
+</aside>

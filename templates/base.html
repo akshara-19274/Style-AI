@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}StyleAI{% endblock %}</title>
+  <meta name="description" content="{% block meta_desc %}AI-powered outfit recommendations using multi-agent systems, ML size prediction & explainable AI.{% endblock %}"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent:        '#6C63FF',
+            'accent-dark': '#5651d4',
+            'accent-light':'#f0effe',
+            beige:         '#faf8f4',
+            'beige-dark':  '#f0ece4',
+            'beige-mid':   '#f5f1ea',
+          },
+          fontFamily: {
+            sans:    ['Inter','sans-serif'],
+            poppins: ['Poppins','sans-serif'],
+          },
+          animation: {
+            'fade-up':   'fadeUp 0.5s cubic-bezier(0.34,1.56,0.64,1) both',
+            'fade-in':   'fadeIn 0.4s ease both',
+            'pop':       'pop 0.55s cubic-bezier(0.34,1.56,0.64,1) both',
+            'blob':      'blob 10s ease-in-out infinite alternate',
+            'shimmer':   'shimmer 1.5s infinite',
+            'float':     'float 3s ease-in-out infinite',
+            'spin-slow': 'spin 1.8s linear infinite',
+            'bounce-in': 'bounceIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both',
+            'slide-in':  'slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both',
+            'pulse-dot': 'pulseDot 2s ease-in-out infinite',
+            'typing':    'typing 1.4s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeUp:   {'0%':{opacity:0,transform:'translateY(28px) scale(0.97)'},'100%':{opacity:1,transform:'translateY(0) scale(1)'}},
+            fadeIn:   {'0%':{opacity:0},'100%':{opacity:1}},
+            pop:      {'0%':{opacity:0,transform:'scale(0.6) rotate(-8deg)'},'100%':{opacity:1,transform:'scale(1) rotate(0deg)'}},
+            blob:     {'0%':{transform:'translate(0,0) scale(1) rotate(0deg)'},'50%':{transform:'translate(30px,-20px) scale(1.1) rotate(5deg)'},'100%':{transform:'translate(-20px,30px) scale(0.95) rotate(-3deg)'}},
+            shimmer:  {'0%':{backgroundPosition:'-600px 0'},'100%':{backgroundPosition:'600px 0'}},
+            float:    {'0%,100%':{transform:'translateY(0)'},'50%':{transform:'translateY(-8px)'}},
+            bounceIn: {'0%':{opacity:0,transform:'scale(0.3)'},'60%':{transform:'scale(1.1)'},'100%':{opacity:1,transform:'scale(1)'}},
+            slideIn:  {'0%':{opacity:0,transform:'translateX(-20px)'},'100%':{opacity:1,transform:'translateX(0)'}},
+            pulseDot: {'0%,100%':{boxShadow:'0 0 0 0 rgba(108,99,255,0.5)'},'50%':{boxShadow:'0 0 0 8px rgba(108,99,255,0)'}},
+            typing:   {'0%,80%,100%':{transform:'translateY(0)'},'40%':{transform:'translateY(-8px)'}},
+          },
+          boxShadow: {
+            'card':    '0 4px 24px rgba(0,0,0,0.07),0 1px 4px rgba(0,0,0,0.04)',
+            'card-lg': '0 12px 48px rgba(0,0,0,0.11),0 2px 8px rgba(0,0,0,0.05)',
+            'accent':  '0 8px 32px rgba(108,99,255,0.38)',
+            'green':   '0 4px 16px rgba(34,197,94,0.3)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { scroll-behavior:smooth; }
+    body  { font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+
+    /* ── Gradient text ── */
+    .grad-text { background:linear-gradient(135deg,#6C63FF,#ec4899); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .grad-text-gold { background:linear-gradient(135deg,#f59e0b,#ef4444); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+
+    /* ── Glassmorphism panel ── */
+    .glass-panel { background:rgba(255,255,255,0.72); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,0.6); }
+
+    /* ── Input base ── */
+    .inp { width:100%; border:1.5px solid #e5e0d8; border-radius:12px; padding:0.72rem 1rem; font-size:0.93rem; outline:none; background:#fff; transition:border-color 0.25s,box-shadow 0.25s; font-family:inherit; }
+    .inp:focus { border-color:#6C63FF; box-shadow:0 0 0 3px rgba(108,99,255,0.12); }
+    select.inp { appearance:none; cursor:pointer; }
+
+    /* ── Chip buttons ── */
+    .chip-btn { padding:0.48rem 1.2rem; border-radius:99px; border:1.5px solid #e5e0d8; font-size:0.85rem; font-weight:500; color:#6b7280; background:#fff; transition:all 0.22s ease; cursor:pointer; font-family:inherit; }
+    .chip-btn:hover  { border-color:#6C63FF; color:#6C63FF; background:#f0effe; }
+    .chip-btn.active { border-color:#6C63FF; background:#6C63FF; color:#fff; box-shadow:0 4px 16px rgba(108,99,255,0.32); transform:scale(1.04); }
+
+    /* ── Chat chip buttons ── */
+    .chat-chip { padding:0.55rem 1.2rem; border-radius:99px; border:1.5px solid rgba(108,99,255,0.28); font-size:0.87rem; font-weight:500; color:#6C63FF; background:#f0effe; cursor:pointer; font-family:inherit; transition:all 0.22s cubic-bezier(0.34,1.56,0.64,1); }
+    .chat-chip:hover  { background:#6C63FF; color:#fff; transform:translateY(-2px); box-shadow:0 6px 20px rgba(108,99,255,0.32); }
+    .chat-chip:active { transform:scale(0.96); }
+
+    /* ── Shimmer skeleton ── */
+    .skeleton { background:linear-gradient(90deg,#f0ece4 25%,#e4ddd3 50%,#f0ece4 75%); background-size:800px 100%; animation:shimmer 1.5s infinite; border-radius:10px; }
+
+    /* ── Outfit card ── */
+    .outfit-card { transition:transform 0.3s ease,box-shadow 0.3s ease; }
+    .outfit-card:hover { transform:translateY(-6px); box-shadow:0 24px 64px rgba(0,0,0,0.13); }
+
+    /* ── Heart button ── */
+    .heart-btn { transition:color 0.2s,transform 0.3s cubic-bezier(0.34,1.56,0.64,1); color:#d1d5db; }
+    .heart-btn:hover { color:#fca5a5; transform:scale(1.15); }
+    .heart-btn.liked { color:#e11d48; transform:scale(1.2); }
+
+    /* ── Price best row ── */
+    .price-best { background:rgba(34,197,94,0.07); border-color:rgba(34,197,94,0.3) !important; }
+
+    /* ── XAI item ── */
+    .xai-item { display:flex; align-items:flex-start; gap:0.4rem; font-size:0.77rem; color:#374151; }
+    .xai-dot  { width:6px; height:6px; border-radius:50%; background:#6C63FF; margin-top:5px; flex-shrink:0; }
+
+    /* ── Size tag (static display) ── */
+    .sz-tag { padding:0.18rem 0.55rem; border-radius:6px; font-size:0.72rem; font-weight:600; border:1.5px solid #e5e0d8; color:#6b7280; background:#fafafa; transition:all 0.2s; }
+    .sz-tag.match { border-color:#6C63FF; background:#f0effe; color:#6C63FF; }
+
+    /* ── Size picker buttons (interactive) ── */
+    .sz-pick-btn { padding:0.22rem 0.6rem; border-radius:8px; font-size:0.72rem; font-weight:700; border:1.5px solid transparent; cursor:pointer; transition:all 0.18s cubic-bezier(0.34,1.56,0.64,1); font-family:inherit; }
+    .sz-pick     { border-color:#e5e0d8; color:#6b7280; background:#fafafa; }
+    .sz-pick:hover { border-color:#6C63FF; color:#6C63FF; background:#f0effe; transform:scale(1.08); }
+    .sz-pick-active { border-color:#6C63FF; background:#6C63FF; color:#fff; box-shadow:0 4px 12px rgba(108,99,255,0.35); transform:scale(1.08); }
+
+    /* ── Platform row selected state ── */
+    .platform-row { cursor:pointer; transition:background 0.18s,border-color 0.18s; }
+    .platform-selected { background:rgba(108,99,255,0.07) !important; border-left:3px solid #6C63FF; }
+
+    /* ── Typing dots ── */
+    .dot-1,.dot-2,.dot-3 { width:7px; height:7px; border-radius:50%; background:#9ca3af; animation:typing 1.4s ease-in-out infinite; display:inline-block; }
+    .dot-2 { animation-delay:0.2s; } .dot-3 { animation-delay:0.4s; }
+
+    /* ── Drop zone ── */
+    .drop-zone { border:2px dashed #c9c5be; transition:border-color 0.25s,background 0.25s; }
+    .drop-zone:hover, .drop-zone.drag-over { border-color:#6C63FF; background:#f0effe; }
+
+    /* ── Blob shape ── */
+    .blob { border-radius:60% 40% 70% 30% / 50% 60% 40% 50%; }
+
+    /* ── Agent step dots ── */
+    .agent-step-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+    .agent-step-dot.done   { background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,0.2); }
+    .agent-step-dot.active { background:#6C63FF; animation:pulseDot 2s ease-in-out infinite; }
+    .agent-step-dot.idle   { background:#d1d5db; }
+
+    /* ── Sidebar ── */
+    .sidebar { width:220px; min-height:calc(100vh - 4rem); background:#fff; border-right:1px solid #f0ece4; display:flex; flex-direction:column; padding:1.25rem 0.75rem; gap:0.25rem; flex-shrink:0; }
+    .sidebar-link { display:flex; align-items:center; gap:0.75rem; padding:0.65rem 0.9rem; border-radius:12px; font-size:0.87rem; font-weight:500; color:#6b7280; transition:all 0.2s ease; text-decoration:none; }
+    .sidebar-link:hover { background:#f0effe; color:#6C63FF; }
+    .sidebar-link.active { background:#f0effe; color:#6C63FF; font-weight:700; }
+    .sidebar-footer { margin-top:auto; padding-top:1rem; border-top:1px solid #f0ece4; }
+    .sidebar-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#6C63FF,#ec4899); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:0.9rem; flex-shrink:0; }
+
+    /* ── Alert boxes ── */
+    .alert-box { border-radius:12px; padding:0.75rem 1rem; font-size:0.87rem; font-weight:500; display:flex; align-items:center; gap:0.5rem; }
+    .alert-error   { background:#fef2f2; border:1.5px solid #fca5a5; color:#dc2626; }
+    .alert-success { background:#f0fdf4; border:1.5px solid #86efac; color:#16a34a; }
+
+    /* ── Hamburger ── */
+    .menu-line { display:block; width:22px; height:2px; background:#111; border-radius:99px; transition:all 0.3s ease; }
+    .menu-open .menu-line:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+    .menu-open .menu-line:nth-child(2) { opacity:0; }
+    .menu-open .menu-line:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+
+    /* ── Toast notification ── */
+    #toast { transform:translateY(100px); opacity:0; transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+    #toast.show { transform:translateY(0); opacity:1; }
+
+    /* ── Stat pill ── */
+    .stat-pill { display:inline-flex; align-items:center; gap:0.3rem; background:#f5f1ea; border-radius:99px; padding:0.28rem 0.8rem; font-size:0.75rem; font-weight:600; color:#6b7280; }
+
+    /* ── Saved badge ── */
+    .saved-pulse { animation:bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+    /* ── Agent status msg ── */
+    .agent-status-bar { display:none; }
+    .agent-status-bar.visible { display:flex; }
+
+    input[type=range] { accent-color:#6C63FF; cursor:pointer; }
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:#d1cfc9; border-radius:99px; }
+
+    .d1{animation-delay:.05s}.d2{animation-delay:.10s}.d3{animation-delay:.15s}
+    .d4{animation-delay:.20s}.d5{animation-delay:.25s}.d6{animation-delay:.30s}
+    .d7{animation-delay:.35s}.d8{animation-delay:.40s}
+
+    @media(max-width:768px){
+      .sidebar { display:none; }
+      .outfit-card:hover { transform:none; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-beige text-gray-900 min-h-screen">
+{% block body %}{% endblock %}
+
+<!-- ── Firebase JS SDK (compat) ── -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script>
+  // Initialize Firebase using server-injected config
+  if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+    firebase.initializeApp({
+      apiKey:            "{{ firebase_config.apiKey }}",
+      authDomain:        "{{ firebase_config.authDomain }}",
+      projectId:         "{{ firebase_config.projectId }}",
+      storageBucket:     "{{ firebase_config.storageBucket }}",
+      messagingSenderId: "{{ firebase_config.messagingSenderId }}",
+      appId:             "{{ firebase_config.appId }}"
+    });
+  }
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

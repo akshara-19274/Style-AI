@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% block title %}StyleAI — Create Account{% endblock %}
+
+{% block extra_head %}
+<style>
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none !important;
+  }
+
+  input::-webkit-credentials-auto-fill-button,
+  input::-webkit-contacts-auto-fill-button {
+    display: none !important;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- Left branding panel -->
+  <div
+    class="relative hidden md:flex flex-col justify-center items-start w-1/2 bg-gradient-to-br from-[#6C63FF] via-[#8b5cf6] to-[#ec4899] px-16 overflow-hidden">
+    <div class="absolute w-96 h-96 rounded-[60%_40%_70%_30%/50%_60%_40%_50%] bg-white/10 -top-24 -left-24 animate-blob">
+    </div>
+    <div
+      class="absolute w-64 h-64 rounded-[60%_40%_70%_30%/50%_60%_40%_50%] bg-white/10 bottom-10 -right-12 animate-blob"
+      style="animation-delay:4s"></div>
+    <div class="relative z-10 animate-fade-up">
+      <div class="text-7xl mb-6 animate-float">✨</div>
+      <h1 class="text-5xl font-poppins font-bold text-white leading-tight mb-4">Join<br /><em>StyleAI</em></h1>
+      <p class="text-white/80 text-lg leading-relaxed max-w-sm">Create your verified account and get personalised outfit
+        recommendations powered by multi-agent AI.</p>
+      <div class="mt-8 space-y-3 text-white/80 text-sm">
+        <div class="flex items-center gap-2"><span class="text-green-300">✅</span> ML-powered size prediction</div>
+        <div class="flex items-center gap-2"><span class="text-green-300">✅</span> Explainable AI recommendations</div>
+        <div class="flex items-center gap-2"><span class="text-green-300">✅</span> Real-time price comparison</div>
+        <div class="flex items-center gap-2"><span class="text-green-300">✅</span> Virtual try-on with IDM-VTON</div>
+        <div class="flex items-center gap-2"><span class="text-green-300">📧</span> Firebase email verification</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="flex flex-col justify-center items-center w-full md:w-1/2 px-6 py-16 bg-beige min-h-screen">
+    <div class="w-full max-w-md">
+
+      <!-- Mobile brand -->
+      <div class="md:hidden text-center mb-8 animate-fade-up">
+        <div class="text-5xl mb-3">✨</div>
+        <h1 class="font-poppins font-bold text-3xl">Style<span class="grad-text">AI</span></h1>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-card-lg p-8 md:p-10 animate-fade-up d1">
+        <h2 class="font-poppins font-bold text-2xl mb-1">Create Account 🚀</h2>
+        <p class="text-gray-500 text-sm mb-5">Join StyleAI and discover your perfect outfits</p>
+
+        <!-- Alert area -->
+        <div id="auth-error" class="alert-box alert-error mb-5 hidden"></div>
+
+        <div class="space-y-5" id="register-form">
+          <!-- Full name -->
+          <div class="animate-fade-up d2">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="full_name">Full Name</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">👤</span>
+              <input id="full_name" class="inp pl-11" type="text" placeholder="Your full name" autocomplete="name" />
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="animate-fade-up d3">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="email">Email Address</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">✉️</span>
+              <input id="email" class="inp pl-11" type="email" placeholder="you@example.com" autocomplete="email" />
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="animate-fade-up d4">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="password">Password</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">🔒</span>
+              <input id="password" class="inp pl-11 pr-11" type="password" placeholder="Min. 6 characters"
+                autocomplete="new-password" oninput="updateStrength(this.value)" />
+              <button type="button"
+                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-accent transition-colors"
+                onclick="togglePw('password',this)">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+            <!-- Strength bar -->
+            <div id="strength-wrap" class="hidden mt-2">
+              <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                <div id="strength-bar" class="h-full rounded-full transition-all duration-500" style="width:0%"></div>
+              </div>
+              <p id="strength-label" class="text-xs mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Confirm password -->
+          <div class="animate-fade-up d5">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="confirm_password">Confirm
+              Password</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">🔑</span>
+              <input id="confirm_password" class="inp pl-11 pr-11" type="password" placeholder="Repeat your password"
+                autocomplete="new-password" oninput="checkMatch()" />
+              <button type="button"
+                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-accent transition-colors"
+                onclick="togglePw('confirm_password',this)">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+            <p id="match-label" class="text-xs mt-1 hidden"></p>
+          </div>
+
+          <button id="register-btn"
+            class="animate-fade-up d6 w-full bg-accent hover:bg-accent-dark text-white font-bold py-3.5 rounded-2xl shadow-accent transition-all hover:shadow-lg hover:-translate-y-0.5 active:scale-95"
+            onclick="doRegister()">
+            📧 Verify Email
+          </button>
+        </div>
+
+        <div class="relative my-6">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-100"></div>
+          </div>
+          <div class="relative text-center"><span class="bg-white px-3 text-xs text-gray-400">Already have an
+              account?</span></div>
+        </div>
+        <a href="{{ url_for('login') }}"
+          class="flex items-center justify-center w-full border-2 border-gray-200 hover:border-accent text-gray-600 hover:text-accent font-semibold py-3 rounded-2xl transition-all"
+          id="goto-login">
+          Sign In →
+        </a>
+        <p class="text-center text-xs text-gray-400 mt-4">By creating an account you agree to our Terms &amp; Privacy
+          Policy.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const auth = firebase.auth();
+
+  function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+  }
+  function updateStrength(val) {
+    const wrap = document.getElementById('strength-wrap');
+    const bar = document.getElementById('strength-bar');
+    const lbl = document.getElementById('strength-label');
+    if (!val) { wrap.classList.add('hidden'); return; }
+    wrap.classList.remove('hidden');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { w: '25%', bg: '#f87171', text: 'Weak' },
+      { w: '50%', bg: '#fbbf24', text: 'Fair' },
+      { w: '75%', bg: '#38bdf8', text: 'Good' },
+      { w: '100%', bg: '#34d399', text: 'Strong' }
+    ];
+    const lvl = levels[score > 0 ? score - 1 : 0];
+    bar.style.width = lvl.w; bar.style.background = lvl.bg;
+    lbl.textContent = lvl.text; lbl.style.color = lvl.bg;
+  }
+  function checkMatch() {
+    const pw = document.getElementById('password').value;
+    const cp = document.getElementById('confirm_password').value;
+    const lbl = document.getElementById('match-label');
+    if (!cp) { lbl.classList.add('hidden'); return; }
+    lbl.classList.remove('hidden');
+    if (pw === cp) { lbl.textContent = '✅ Passwords match'; lbl.style.color = '#16a34a'; }
+    else { lbl.textContent = '❌ Do not match'; lbl.style.color = '#dc2626'; }
+  }
+  function showError(msg) {
+    const el = document.getElementById('auth-error');
+    el.innerHTML = '⚠️ ' + msg;
+    el.classList.remove('hidden');
+  }
+
+  async function doRegister() {
+    const fullName = document.getElementById('full_name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirm = document.getElementById('confirm_password').value;
+    const btn = document.getElementById('register-btn');
+
+    document.getElementById('auth-error').classList.add('hidden');
+
+    if (!fullName) { showError('Please enter your full name.'); return; }
+    if (!email) { showError('Please enter your email.'); return; }
+    if (password.length < 6) { showError('Password must be at least 6 characters.'); return; }
+    if (password !== confirm) { showError('Passwords do not match.'); return; }
+
+    btn.innerHTML = '⏳ Creating account…'; btn.disabled = true;
+
+    try {
+      // 1. Create Firebase account
+      const cred = await auth.createUserWithEmailAndPassword(email, password);
+
+      // 2. Set display name
+      await cred.user.updateProfile({ displayName: fullName });
+
+      // 3. Send verification email
+      await cred.user.sendEmailVerification();
+
+      // 4. Go to verify-email page (stay signed in so resend works)
+      window.location.href = "{{ url_for('verify_required') }}";
+
+    } catch (err) {
+      const msgs = {
+        'auth/email-already-in-use': 'This email is already registered. Please sign in.',
+        'auth/invalid-email': 'Please enter a valid email address.',
+        'auth/weak-password': 'Password is too weak. Use at least 6 characters.',
+      };
+      showError(msgs[err.code] || err.message);
+      btn.innerHTML = '📧 Create Account & Verify Email'; btn.disabled = false;
+    }
+  }
+</script>
+{% endblock %}

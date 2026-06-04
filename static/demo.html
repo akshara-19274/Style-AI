@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StyleAI — Outfit Recommendation Using Agent-Based Systems</title>
+  <meta name="description" content="AI-powered outfit recommendations using multi-agent systems, ML size prediction, explainable AI, price comparison, and virtual try-on."/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent:        '#6C63FF',
+            'accent-dark': '#5651d4',
+            'accent-light':'#f0effe',
+            beige:         '#faf8f4',
+            'beige-dark':  '#f0ece4',
+            'beige-mid':   '#f5f1ea',
+          },
+          fontFamily: {
+            sans:    ['Inter', 'sans-serif'],
+            poppins: ['Poppins', 'sans-serif'],
+          },
+          animation: {
+            'fade-up':    'fadeUp 0.5s cubic-bezier(0.34,1.56,0.64,1) both',
+            'fade-in':    'fadeIn 0.4s ease both',
+            'pop':        'pop 0.55s cubic-bezier(0.34,1.56,0.64,1) both',
+            'blob':       'blob 10s ease-in-out infinite alternate',
+            'typing':     'typing 1.4s ease-in-out infinite',
+            'shimmer':    'shimmer 1.5s infinite',
+            'pulse-dot':  'pulseDot 2s ease-in-out infinite',
+            'spin-slow':  'spin 1.8s linear infinite',
+            'slide-in':   'slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both',
+            'bounce-in':  'bounceIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both',
+            'float':      'float 3s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeUp:   { '0%': {opacity:0,transform:'translateY(28px) scale(0.97)'}, '100%': {opacity:1,transform:'translateY(0) scale(1)'} },
+            fadeIn:   { '0%': {opacity:0}, '100%': {opacity:1} },
+            pop:      { '0%': {opacity:0,transform:'scale(0.6) rotate(-8deg)'}, '100%': {opacity:1,transform:'scale(1) rotate(0deg)'} },
+            blob:     { '0%': {transform:'translate(0,0) scale(1) rotate(0deg)'}, '50%': {transform:'translate(30px,-20px) scale(1.1) rotate(5deg)'}, '100%': {transform:'translate(-20px,30px) scale(0.95) rotate(-3deg)'} },
+            typing:   { '0%,80%,100%': {transform:'translateY(0)'}, '40%': {transform:'translateY(-8px)'} },
+            shimmer:  { '0%': {backgroundPosition:'-600px 0'}, '100%': {backgroundPosition:'600px 0'} },
+            pulseDot: { '0%,100%': {boxShadow:'0 0 0 0 rgba(108,99,255,0.5)'}, '50%': {boxShadow:'0 0 0 8px rgba(108,99,255,0)'} },
+            slideIn:  { '0%': {opacity:0,transform:'translateX(-20px)'}, '100%': {opacity:1,transform:'translateX(0)'} },
+            bounceIn: { '0%': {opacity:0,transform:'scale(0.3)'}, '60%': {transform:'scale(1.1)'}, '100%': {opacity:1,transform:'scale(1)'} },
+            float:    { '0%,100%': {transform:'translateY(0)'}, '50%': {transform:'translateY(-8px)'} },
+          },
+          boxShadow: {
+            'card':    '0 4px 24px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04)',
+            'card-lg': '0 12px 48px rgba(0,0,0,0.11), 0 2px 8px rgba(0,0,0,0.05)',
+            'accent':  '0 8px 32px rgba(108,99,255,0.38)',
+            'green':   '0 4px 16px rgba(34,197,94,0.3)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { scroll-behavior: smooth; }
+    body  { font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+
+    /* ── Page system ── */
+    .page { display:none; animation:fadeUp 0.45s cubic-bezier(0.34,1.56,0.64,1) both; }
+    .page.active { display:block; }
+
+    /* ── Blob ── */
+    .blob { border-radius:60% 40% 70% 30% / 50% 60% 40% 50%; animation:blob 10s ease-in-out infinite alternate; }
+
+    /* ── Shimmer skeleton ── */
+    .skeleton {
+      background:linear-gradient(90deg,#f0ece4 25%,#e4ddd3 50%,#f0ece4 75%);
+      background-size:800px 100%;
+      animation:shimmer 1.5s infinite;
+      border-radius:10px;
+    }
+
+    /* ── Gradient text ── */
+    .grad-text {
+      background:linear-gradient(135deg,#6C63FF,#ec4899);
+      -webkit-background-clip:text; background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    .grad-text-gold {
+      background:linear-gradient(135deg,#f59e0b,#ef4444);
+      -webkit-background-clip:text; background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    /* ── Input base ── */
+    .inp {
+      width:100%; border:1.5px solid #e5e0d8;
+      border-radius:12px; padding:0.72rem 1rem;
+      font-size:0.93rem; outline:none; background:#fff;
+      transition:border-color 0.25s, box-shadow 0.25s;
+      font-family:inherit;
+    }
+    .inp:focus { border-color:#6C63FF; box-shadow:0 0 0 3px rgba(108,99,255,0.12); }
+    select.inp { appearance:none; cursor:pointer; }
+
+    /* ── Chat bubbles ── */
+    .bubble-enter   { animation:fadeUp 0.35s cubic-bezier(0.34,1.56,0.64,1) both; }
+    .bubble-user    { animation:slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+    /* ── Agent steps ── */
+    .agent-step  { transition:all 0.4s ease; }
+    .agent-step.done   .agent-dot { background:#22c55e; box-shadow:0 0 0 4px rgba(34,197,94,0.2); }
+    .agent-step.active .agent-dot { background:#6C63FF; animation:pulseDot 2s ease-in-out infinite; }
+    .agent-step.idle   .agent-dot { background:#d1cfc9; }
+    .agent-step.done   .agent-label { color:#16a34a; }
+    .agent-step.active .agent-label { color:#6C63FF; }
+    .agent-step.idle   .agent-label { color:#9ca3af; }
+
+    /* ── Outfit card ── */
+    .outfit-card { transition:transform 0.3s ease, box-shadow 0.3s ease; }
+    .outfit-card:hover { transform:translateY(-6px); box-shadow:0 24px 64px rgba(0,0,0,0.13); }
+
+    /* ── Heart button ── */
+    .heart-btn          { transition:color 0.2s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1); color:#d1d5db; }
+    .heart-btn:hover    { color:#fca5a5; transform:scale(1.15); }
+    .heart-btn.liked    { color:#e11d48; transform:scale(1.2); }
+
+    /* ── Price best row ── */
+    .price-best { background:rgba(34,197,94,0.07); border-color:rgba(34,197,94,0.3) !important; }
+
+    /* ── Hamburger ── */
+    .menu-line { display:block; width:22px; height:2px; background:#111; border-radius:99px; transition:all 0.3s ease; }
+    .menu-open .menu-line:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+    .menu-open .menu-line:nth-child(2) { opacity:0; }
+    .menu-open .menu-line:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+
+    /* ── Chip buttons ── */
+    .chip-btn {
+      padding:0.48rem 1.2rem; border-radius:99px;
+      border:1.5px solid #e5e0d8; font-size:0.85rem;
+      font-weight:500; color:#6b7280; background:#fff;
+      transition:all 0.22s ease; cursor:pointer; font-family:inherit;
+    }
+    .chip-btn:hover  { border-color:#6C63FF; color:#6C63FF; background:#f0effe; }
+    .chip-btn.active {
+      border-color:#6C63FF; background:#6C63FF; color:#fff;
+      box-shadow:0 4px 16px rgba(108,99,255,0.32); transform:scale(1.04);
+    }
+
+    /* ── Chat chip buttons ── */
+    .chat-chip {
+      padding:0.55rem 1.2rem; border-radius:99px;
+      border:1.5px solid rgba(108,99,255,0.28);
+      font-size:0.87rem; font-weight:500; color:#6C63FF;
+      background:#f0effe; cursor:pointer; font-family:inherit;
+      transition:all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .chat-chip:hover  { background:#6C63FF; color:#fff; transform:translateY(-2px); box-shadow:0 6px 20px rgba(108,99,255,0.32); }
+    .chat-chip:active { transform:scale(0.96); }
+
+    /* ── XAI box ── */
+    .xai-item { display:flex; align-items:flex-start; gap:0.4rem; font-size:0.77rem; color:#374151; }
+    .xai-dot  { width:6px; height:6px; border-radius:50%; background:#6C63FF; margin-top:5px; flex-shrink:0; }
+
+    /* ── Typing dots ── */
+    .dot-1,.dot-2,.dot-3 { width:7px; height:7px; border-radius:50%; background:#9ca3af; animation:typing 1.4s ease-in-out infinite; }
+    .dot-2 { animation-delay:0.2s; }
+    .dot-3 { animation-delay:0.4s; }
+
+    /* ── Drop zone ── */
+    .drop-zone { border:2px dashed #c9c5be; transition:border-color 0.25s, background 0.25s; }
+    .drop-zone:hover, .drop-zone.drag-over { border-color:#6C63FF; background:#f0effe; }
+
+    /* ── Range slider ── */
+    input[type=range] { accent-color:#6C63FF; cursor:pointer; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:#d1cfc9; border-radius:99px; }
+
+    /* ── Delay helpers ── */
+    .d1{animation-delay:0.05s}.d2{animation-delay:0.10s}.d3{animation-delay:0.15s}
+    .d4{animation-delay:0.20s}.d5{animation-delay:0.25s}.d6{animation-delay:0.30s}
+    .d7{animation-delay:0.35s}.d8{animation-delay:0.40s}
+
+    /* ── Carousel size tag ── */
+    .sz-tag { padding:0.18rem 0.55rem; border-radius:6px; font-size:0.72rem; font-weight:600;
+              border:1.5px solid #e5e0d8; color:#6b7280; background:#fafafa; transition:all 0.2s; }
+    .sz-tag.match { border-color:#6C63FF; background:#f0effe; color:#6C63FF; }
+
+    /* ── Glassmorphism card ── */
+    .glass-panel {
+      background:rgba(255,255,255,0.72);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,0.6);
+    }
+
+    /* ── Before/after tryon compare ── */
+    #tryon-result-img { display:none; }
+    #tryon-placeholder { display:flex; }
+
+    /* ── Notification toast ── */
+    #toast { transform:translateY(100px); opacity:0; transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+    #toast.show { transform:translateY(0); opacity:1; }
+
+    /* ── Saved badge ── */
+    .saved-pulse { animation:bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+    /* ── Stats pill ── */
+    .stat-pill { display:inline-flex; align-items:center; gap:0.3rem;
+                 background:#f5f1ea; border-radius:99px; padding:0.28rem 0.8rem;
+                 font-size:0.75rem; font-weight:600; color:#6b7280; }
+
+    @media (max-width:640px) {
+      .outfit-card:hover { transform:none; }
+    }
+  </style>
+</head>
+<body class="bg-beige text-gray-900 min-h-screen">
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+     ═══════════════════════════════════════════ -->
+<nav id="navbar" class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+    <!-- Brand -->
+    <button onclick="showPage('login')" class="flex items-center gap-2 font-poppins font-bold text-xl shrink-0">
+      <span class="text-2xl animate-float">👗</span>
+      <span>Style<span class="grad-text">AI</span></span>
+    </button>
+
+    <!-- Desktop nav -->
+    <div id="desktop-nav" class="hidden md:flex items-center gap-1">
+      <button onclick="showPage('login')"   id="nav-login"   class="nav-pill px-4 py-2 rounded-xl text-sm font-medium text-gray-500 hover:text-accent hover:bg-accent-light transition-all">Login</button>
+      <button onclick="showPage('profile')" id="nav-profile" class="nav-pill px-4 py-2 rounded-xl text-sm font-medium text-gray-500 hover:text-accent hover:bg-accent-light transition-all">Profile</button>
+      <button onclick="showPage('chat')"    id="nav-chat"    class="nav-pill px-4 py-2 rounded-xl text-sm font-medium text-gray-500 hover:text-accent hover:bg-accent-light transition-all">Recommend</button>
+      <button onclick="showPage('results')" id="nav-results" class="nav-pill px-4 py-2 rounded-xl text-sm font-medium text-gray-500 hover:text-accent hover:bg-accent-light transition-all">Results</button>
+      <button onclick="showPage('tryon')"   id="nav-tryon"   class="nav-pill px-4 py-2 rounded-xl text-sm font-medium text-gray-500 hover:text-accent hover:bg-accent-light transition-all">Try-On</button>
+      <button onclick="showPage('orders')"  id="nav-orders"  class="nav-pill px-4 py-2 rounded-xl text-sm font-medium text-gray-500 hover:text-accent hover:bg-accent-light transition-all">Orders</button>
+    </div>
+
+    <!-- Hamburger -->
+    <button id="hamburger" class="md:hidden flex flex-col gap-[5px] p-2" onclick="toggleMenu()" aria-label="Toggle menu">
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 px-4 pb-4 pt-2 space-y-1">
+    <button onclick="gotoPage('login')"   class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium hover:bg-accent-light hover:text-accent transition-all">🔐 Login</button>
+    <button onclick="gotoPage('profile')" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium hover:bg-accent-light hover:text-accent transition-all">👤 Profile Setup</button>
+    <button onclick="gotoPage('chat')"    class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium hover:bg-accent-light hover:text-accent transition-all">🧠 Recommend</button>
+    <button onclick="gotoPage('results')" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium hover:bg-accent-light hover:text-accent transition-all">👗 Results</button>
+    <button onclick="gotoPage('tryon')"   class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium hover:bg-accent-light hover:text-accent transition-all">🪞 Try-On</button>
+    <button onclick="gotoPage('orders')"  class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium hover:bg-accent-light hover:text-accent transition-all">🛒 Orders</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 1 — LOGIN
+     ═══════════════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div class="min-h-[calc(100vh-4rem)] flex flex-col md:flex-row">
+
+    <!-- Left branding -->
+    <div class="relative hidden md:flex flex-col justify-center items-start w-1/2 bg-gradient-to-br from-[#6C63FF] via-[#8b5cf6] to-[#ec4899] px-16 overflow-hidden">
+      <div class="blob absolute w-96 h-96 bg-white/10 -top-24 -left-24"></div>
+      <div class="blob absolute w-64 h-64 bg-white/10 bottom-10 -right-12" style="animation-delay:4s"></div>
+      <div class="blob absolute w-48 h-48 bg-pink-300/20 top-1/2 left-1/3" style="animation-delay:7s"></div>
+
+      <div class="relative z-10 animate-fade-up">
+        <div class="text-7xl mb-6 animate-float">👗</div>
+        <h1 class="text-5xl font-poppins font-bold text-white leading-tight mb-4">Style<br/>meets <em>AI.</em></h1>
+        <p class="text-white/80 text-lg leading-relaxed max-w-sm">Personalised outfit recommendations powered by multi-agent AI, ML size prediction &amp; explainable insights.</p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <span class="bg-white/20 backdrop-blur text-white text-sm px-4 py-2 rounded-full border border-white/30 hover:bg-white/30 transition-all cursor-default">🤖 Agent Pipeline</span>
+          <span class="bg-white/20 backdrop-blur text-white text-sm px-4 py-2 rounded-full border border-white/30 hover:bg-white/30 transition-all cursor-default">📐 ML Size Predict</span>
+          <span class="bg-white/20 backdrop-blur text-white text-sm px-4 py-2 rounded-full border border-white/30 hover:bg-white/30 transition-all cursor-default">💡 Explainable AI</span>
+          <span class="bg-white/20 backdrop-blur text-white text-sm px-4 py-2 rounded-full border border-white/30 hover:bg-white/30 transition-all cursor-default">💰 Price Compare</span>
+          <span class="bg-white/20 backdrop-blur text-white text-sm px-4 py-2 rounded-full border border-white/30 hover:bg-white/30 transition-all cursor-default">🪞 Virtual Try-On</span>
+        </div>
+
+        <!-- Stats row -->
+        <div class="mt-10 flex gap-8">
+          <div>
+            <p class="text-3xl font-poppins font-bold text-white">188+</p>
+            <p class="text-white/60 text-sm">Outfit Styles</p>
+          </div>
+          <div>
+            <p class="text-3xl font-poppins font-bold text-white">85%</p>
+            <p class="text-white/60 text-sm">ML Accuracy</p>
+          </div>
+          <div>
+            <p class="text-3xl font-poppins font-bold text-white">4</p>
+            <p class="text-white/60 text-sm">AI Agents</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="flex flex-col justify-center items-center w-full md:w-1/2 px-6 py-16 bg-beige">
+      <div class="w-full max-w-md">
+        <!-- Mobile brand -->
+        <div class="md:hidden text-center mb-8 animate-fade-up">
+          <div class="text-5xl mb-3 animate-float">👗</div>
+          <h1 class="font-poppins font-bold text-3xl">Style<span class="grad-text">AI</span></h1>
+          <p class="text-gray-500 text-sm mt-1">Agent-Based Outfit Intelligence</p>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-card-lg p-8 md:p-10 animate-fade-up d1">
+          <h2 class="font-poppins font-bold text-2xl mb-1">Welcome back 👋</h2>
+          <p class="text-gray-500 text-sm mb-8">Sign in to your Style<span class="text-accent font-semibold">AI</span> account</p>
+
+          <div class="space-y-5">
+            <div class="animate-fade-up d2">
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="email-input">Email Address</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">✉️</span>
+                <input id="email-input" class="inp pl-11" type="email" placeholder="you@example.com" value="demo@styleai.in"/>
+              </div>
+            </div>
+            <div class="animate-fade-up d3">
+              <label class="block text-sm font-semibold text-gray-700 mb-1.5" for="pw-input">Password</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">🔒</span>
+                <input id="pw-input" class="inp pl-11 pr-11" type="password" placeholder="••••••••" value="password"/>
+                <button class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-accent transition-colors" onclick="togglePw('pw-input',this)" type="button" aria-label="Toggle password">👁️</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-sm animate-fade-up d4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked class="rounded accent-accent"/>
+                <span class="text-gray-500">Remember me</span>
+              </label>
+              <a href="#" class="text-accent hover:underline font-medium">Forgot password?</a>
+            </div>
+
+            <button onclick="showPage('profile')" id="login-btn"
+              class="animate-fade-up d5 w-full bg-accent hover:bg-accent-dark text-white font-semibold py-3.5 rounded-2xl shadow-accent transition-all hover:shadow-lg hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2">
+              Sign In &rarr;
+            </button>
+          </div>
+
+          <div class="relative my-6">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-100"></div></div>
+            <div class="relative text-center"><span class="bg-white px-3 text-xs text-gray-400">or continue with</span></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button class="flex items-center justify-center gap-2 border border-gray-200 rounded-xl py-2.5 text-sm font-medium hover:bg-gray-50 hover:border-gray-300 transition-all">
+              <svg class="w-4 h-4" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Google
+            </button>
+            <button class="flex items-center justify-center gap-2 border border-gray-200 rounded-xl py-2.5 text-sm font-medium hover:bg-gray-50 transition-all">📱 OTP Login</button>
+          </div>
+
+          <p class="text-center text-sm text-gray-500 mt-6">Don't have an account? <button onclick="showPage('profile')" class="text-accent font-semibold hover:underline">Sign up →</button></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 2 — PROFILE SETUP
+     ═══════════════════════════════════════════ -->
+<div id="page-profile" class="page">
+  <div class="max-w-2xl mx-auto px-4 py-10">
+
+    <!-- Header -->
+    <div class="text-center mb-8 animate-fade-up">
+      <div class="inline-flex items-center gap-2 bg-accent-light text-accent text-sm font-bold px-5 py-2 rounded-full mb-4">
+        <span>📐</span> Step 1 of 3 — Profile Setup
+      </div>
+      <h2 class="font-poppins font-bold text-3xl mb-2">Tell us about yourself</h2>
+      <p class="text-gray-500 max-w-sm mx-auto">This powers our <strong class="text-accent">ML Size Prediction</strong> model (Decision Tree Classifier) to find your perfect fit.</p>
+    </div>
+
+    <!-- Step progress -->
+    <div class="mb-8 animate-fade-up d1">
+      <div class="flex justify-between text-xs font-semibold text-gray-400 mb-2 px-1">
+        <span class="text-accent">① Profile</span><span>② Preferences</span><span>③ Results</span>
+      </div>
+      <div class="h-2.5 bg-gray-100 rounded-full overflow-hidden">
+        <div id="profile-progress-bar" class="h-full bg-gradient-to-r from-accent to-pink-500 rounded-full transition-all duration-700" style="width:0%"></div>
+      </div>
+      <p id="profile-progress-label" class="text-right text-xs text-gray-400 mt-1.5">0 / 6 filled</p>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-card-lg p-8 space-y-7 animate-fade-up d2">
+
+      <!-- Gender -->
+      <div>
+        <label class="block text-sm font-bold text-gray-700 mb-3">Gender 👤</label>
+        <div class="grid grid-cols-3 gap-3" id="gender-group">
+          <label class="gender-opt flex flex-col items-center gap-2 border-2 border-gray-200 rounded-2xl p-4 cursor-pointer hover:border-accent transition-all" onclick="setChipGroup('gender-group',this);trackProgress()">
+            <input type="radio" name="gender" value="Female" class="sr-only" checked/>
+            <span class="text-3xl">👩</span>
+            <span class="text-xs font-semibold text-gray-600">Female</span>
+          </label>
+          <label class="gender-opt flex flex-col items-center gap-2 border-2 border-gray-200 rounded-2xl p-4 cursor-pointer hover:border-accent transition-all" onclick="setChipGroup('gender-group',this);trackProgress()">
+            <input type="radio" name="gender" value="Male" class="sr-only"/>
+            <span class="text-3xl">👨</span>
+            <span class="text-xs font-semibold text-gray-600">Male</span>
+          </label>
+          <label class="gender-opt flex flex-col items-center gap-2 border-2 border-gray-200 rounded-2xl p-4 cursor-pointer hover:border-accent transition-all" onclick="setChipGroup('gender-group',this);trackProgress()">
+            <input type="radio" name="gender" value="Other" class="sr-only"/>
+            <span class="text-3xl">🧑</span>
+            <span class="text-xs font-semibold text-gray-600">Other</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Age + Height + Weight row -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-2" for="age-select">Age Group 🎂</label>
+          <select id="age-select" class="inp" onchange="trackProgress()">
+            <option value="">Select age</option>
+            <option>13–18</option>
+            <option selected>19–25</option>
+            <option>26–35</option>
+            <option>36–50</option>
+            <option>50+</option>
+          </select>
+        </div>
+        <div>
+          <label class="flex justify-between text-sm font-bold text-gray-700 mb-2">
+            <span>Height 📏</span>
+            <span id="height-val" class="text-accent font-bold">165 cm</span>
+          </label>
+          <input type="range" min="140" max="210" value="165" class="w-full" id="height-slider"
+                 oninput="document.getElementById('height-val').textContent=this.value+' cm';trackProgress()"/>
+          <div class="flex justify-between text-xs text-gray-400 mt-1"><span>140</span><span>210 cm</span></div>
+        </div>
+        <div>
+          <label class="flex justify-between text-sm font-bold text-gray-700 mb-2">
+            <span>Weight ⚖️</span>
+            <span id="weight-val" class="text-accent font-bold">60 kg</span>
+          </label>
+          <input type="range" min="35" max="130" value="60" class="w-full" id="weight-slider"
+                 oninput="document.getElementById('weight-val').textContent=this.value+' kg';trackProgress()"/>
+          <div class="flex justify-between text-xs text-gray-400 mt-1"><span>35</span><span>130 kg</span></div>
+        </div>
+      </div>
+
+      <!-- Body type -->
+      <div>
+        <label class="block text-sm font-bold text-gray-700 mb-3">Body Type 🧍</label>
+        <div class="flex flex-wrap gap-2.5" id="body-chips">
+          <button type="button" class="chip-btn active" onclick="setSingleChip('body-chips',this);trackProgress()">🪄 Slim</button>
+          <button type="button" class="chip-btn" onclick="setSingleChip('body-chips',this);trackProgress()">🔵 Medium</button>
+          <button type="button" class="chip-btn" onclick="setSingleChip('body-chips',this);trackProgress()">🟤 Athletic</button>
+          <button type="button" class="chip-btn" onclick="setSingleChip('body-chips',this);trackProgress()">🔴 Heavy</button>
+        </div>
+      </div>
+
+      <!-- Usual size -->
+      <div>
+        <label class="block text-sm font-bold text-gray-700 mb-3">Usual Size 🏷️</label>
+        <div class="flex flex-wrap gap-2.5" id="size-chips">
+          <button type="button" class="chip-btn" onclick="setSingleChip('size-chips',this);trackProgress()">XS</button>
+          <button type="button" class="chip-btn active" onclick="setSingleChip('size-chips',this);trackProgress()">S</button>
+          <button type="button" class="chip-btn" onclick="setSingleChip('size-chips',this);trackProgress()">M</button>
+          <button type="button" class="chip-btn" onclick="setSingleChip('size-chips',this);trackProgress()">L</button>
+          <button type="button" class="chip-btn" onclick="setSingleChip('size-chips',this);trackProgress()">XL</button>
+          <button type="button" class="chip-btn" onclick="setSingleChip('size-chips',this);trackProgress()">XXL</button>
+        </div>
+      </div>
+
+      <!-- ML Note -->
+      <div class="bg-accent-light border border-accent/20 rounded-2xl p-4 flex gap-3 items-start">
+        <span class="text-xl mt-0.5 shrink-0">🤖</span>
+        <div>
+          <p class="text-sm font-bold text-accent">ML Size Prediction — Decision Tree Classifier</p>
+          <p class="text-xs text-gray-600 mt-1">Your height, weight, body type &amp; usual size are fed into a trained classifier (≈85% accuracy) to predict your <strong>optimal outfit size</strong>. Input data stays private and local.</p>
+        </div>
+      </div>
+
+      <button onclick="showPage('chat')" id="profile-save-btn"
+        class="w-full bg-accent hover:bg-accent-dark text-white font-bold py-4 rounded-2xl shadow-accent hover:shadow-lg transition-all hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 text-base">
+        Save Profile &amp; Continue →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 3 — CHAT / RECOMMENDATION INPUT
+     ═══════════════════════════════════════════ -->
+<div id="page-chat" class="page">
+  <div class="max-w-3xl mx-auto px-4 py-8">
+
+    <!-- Header -->
+    <div class="text-center mb-6 animate-fade-up">
+      <div class="inline-flex items-center gap-2 bg-accent-light text-accent text-sm font-bold px-5 py-2 rounded-full mb-3">
+        <span>🧠</span> Step 2 of 3 — Recommendation Engine
+      </div>
+      <h2 class="font-poppins font-bold text-2xl md:text-3xl">What are you looking for?</h2>
+      <p class="text-gray-500 text-sm mt-1">The AI agents are standing by to assist you.</p>
+    </div>
+
+    <!-- Agent Pipeline -->
+    <div class="bg-white rounded-2xl shadow-card p-5 mb-6 animate-fade-up d1">
+      <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-4">🤖 Agent Pipeline Status</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="agent-pipeline">
+        <!-- agents injected by JS -->
+      </div>
+    </div>
+
+    <!-- Agent status message -->
+    <div id="agent-status-msg" class="hidden bg-gradient-to-r from-accent/8 to-pink-500/8 border border-accent/15 rounded-xl px-4 py-3 mb-5 flex items-center gap-3 text-sm font-medium text-accent animate-fade-in">
+      <div class="flex gap-1"><span class="dot-1"></span><span class="dot-2"></span><span class="dot-3"></span></div>
+      <span id="agent-status-text"></span>
+    </div>
+
+    <!-- Chat window -->
+    <div class="bg-white rounded-3xl shadow-card-lg overflow-hidden flex flex-col animate-fade-up d2" style="min-height:480px">
+      <div id="chat-window" class="flex-1 overflow-y-auto p-5 md:p-6 space-y-5" style="max-height:380px">
+      </div>
+
+      <!-- Chat input area -->
+      <div id="chat-input-area" class="border-t border-gray-100 p-4 md:p-5 bg-gray-50/50">
+        <p class="text-xs text-gray-400 uppercase tracking-widest font-bold mb-3" id="step-label">Loading…</p>
+        <div id="chip-container" class="flex flex-wrap gap-2.5"></div>
+
+        <!-- Budget slider (shown on step 2) -->
+        <div id="budget-slider-wrap" class="hidden mt-4">
+          <div class="flex justify-between text-sm font-semibold text-gray-700 mb-2">
+            <span>Budget Range</span>
+            <span id="budget-display" class="text-accent font-bold">₹1,500</span>
+          </div>
+          <input type="range" min="500" max="5000" step="100" value="1500" id="budget-slider" class="w-full"
+                 oninput="updateBudgetDisplay(this.value)"/>
+          <div class="flex justify-between text-xs text-gray-400 mt-1.5">
+            <span>₹500</span><span>₹2,500</span><span>₹5,000+</span>
+          </div>
+          <button onclick="handleBudgetSubmit()" class="mt-4 w-full bg-accent hover:bg-accent-dark text-white font-semibold py-3 rounded-xl shadow-accent transition-all hover:-translate-y-0.5 active:scale-95">
+            Find Outfits 🎯
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 4 — RESULTS
+     ═══════════════════════════════════════════ -->
+<div id="page-results" class="page">
+  <div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Header bar -->
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6 animate-fade-up">
+      <div>
+        <div class="flex flex-wrap gap-2 mb-2" id="result-meta-badges"></div>
+        <h2 class="font-poppins font-bold text-2xl md:text-3xl" id="result-title">Curating outfits…</h2>
+        <p class="text-gray-500 text-sm mt-1">Curated by <span class="font-semibold text-accent">AI Recommendation Engine</span></p>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="shuffleCards()" id="shuffle-btn"
+          class="flex items-center gap-2 border border-gray-200 bg-white rounded-xl px-4 py-2.5 text-sm font-semibold hover:border-accent hover:text-accent transition-all shadow-sm active:scale-95">
+          🔄 Shuffle
+        </button>
+        <button onclick="showSaved()" id="saved-btn"
+          class="flex items-center gap-2 border border-gray-200 bg-white rounded-xl px-4 py-2.5 text-sm font-semibold hover:border-pink-400 hover:text-pink-500 transition-all shadow-sm active:scale-95">
+          ❤️ Saved
+        </button>
+        <button onclick="showPage('chat')"
+          class="flex items-center gap-2 border border-gray-200 bg-white rounded-xl px-4 py-2.5 text-sm font-semibold hover:border-accent hover:text-accent transition-all shadow-sm">
+          ← New
+        </button>
+      </div>
+    </div>
+
+    <!-- ML Size Banner -->
+    <div class="bg-gradient-to-r from-accent/8 via-purple-500/5 to-pink-500/8 border border-accent/15 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7 animate-fade-up d1">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-2xl shrink-0">🤖</div>
+        <div>
+          <p class="font-bold text-gray-800">ML Predicted Size: <span class="text-accent text-xl font-black" id="ml-size-badge">M</span></p>
+          <p class="text-xs text-gray-500 mt-0.5">Decision Tree Classifier · 5,000+ training samples · <strong>Accuracy ≈ 85%</strong></p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl px-4 py-3 border border-gray-100 shadow-sm text-xs text-gray-500 space-y-1 max-w-xs">
+        <p class="font-bold text-gray-700 mb-1">📊 ML Input Features</p>
+        <p>📏 Height: <span class="font-semibold text-accent" id="ml-height">165 cm</span></p>
+        <p>⚖️ Weight: <span class="font-semibold text-accent" id="ml-weight">60 kg</span></p>
+        <p>🧍 Body: <span class="font-semibold text-accent" id="ml-body">Slim</span></p>
+        <p>🏷️ Usual: <span class="font-semibold text-accent" id="ml-usual">S</span></p>
+      </div>
+    </div>
+
+    <!-- Agent run complete bar -->
+    <div class="flex flex-wrap items-center gap-2 mb-7 animate-fade-up d2" id="agent-complete-bar"></div>
+
+    <!-- Skeleton loading grid (shown initially) -->
+    <div id="skeleton-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div class="bg-white rounded-3xl shadow-card p-0 overflow-hidden"><div class="skeleton h-56 w-full"></div><div class="p-4 space-y-3"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-3 w-1/2"></div><div class="skeleton h-16 w-full"></div><div class="skeleton h-20 w-full"></div><div class="flex gap-2"><div class="skeleton h-9 flex-1"></div><div class="skeleton h-9 flex-1"></div></div></div></div>
+      <div class="bg-white rounded-3xl shadow-card p-0 overflow-hidden"><div class="skeleton h-56 w-full"></div><div class="p-4 space-y-3"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-3 w-1/2"></div><div class="skeleton h-16 w-full"></div><div class="skeleton h-20 w-full"></div><div class="flex gap-2"><div class="skeleton h-9 flex-1"></div><div class="skeleton h-9 flex-1"></div></div></div></div>
+      <div class="bg-white rounded-3xl shadow-card p-0 overflow-hidden hidden sm:block"><div class="skeleton h-56 w-full"></div><div class="p-4 space-y-3"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-3 w-1/2"></div><div class="skeleton h-16 w-full"></div><div class="skeleton h-20 w-full"></div><div class="flex gap-2"><div class="skeleton h-9 flex-1"></div><div class="skeleton h-9 flex-1"></div></div></div></div>
+      <div class="bg-white rounded-3xl shadow-card p-0 overflow-hidden hidden lg:block"><div class="skeleton h-56 w-full"></div><div class="p-4 space-y-3"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-3 w-1/2"></div><div class="skeleton h-16 w-full"></div><div class="skeleton h-20 w-full"></div><div class="flex gap-2"><div class="skeleton h-9 flex-1"></div><div class="skeleton h-9 flex-1"></div></div></div></div>
+    </div>
+
+    <!-- Actual results grid -->
+    <div id="results-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 5 — VIRTUAL TRY-ON
+     ═══════════════════════════════════════════ -->
+<div id="page-tryon" class="page">
+  <div class="max-w-5xl mx-auto px-4 py-8">
+
+    <!-- Header -->
+    <div class="text-center mb-8 animate-fade-up">
+      <div class="inline-flex items-center gap-2 bg-accent-light text-accent text-sm font-bold px-5 py-2 rounded-full mb-4">
+        🪞 Virtual Try-On — Powered by IDM-VTON
+      </div>
+      <h2 class="font-poppins font-bold text-3xl">See how it looks on <em>you</em></h2>
+      <p class="text-gray-500 mt-2">Upload your photo · AI overlays the outfit · Face &amp; body preserved ✨</p>
+    </div>
+
+    <!-- 3-Panel layout -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+      <!-- Panel 1: Outfit -->
+      <div class="bg-white rounded-3xl shadow-card overflow-hidden animate-fade-up d1">
+        <div class="flex items-center gap-2.5 px-5 py-4 border-b border-gray-100">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-xs font-black">1</div>
+          <div>
+            <h3 class="font-bold text-sm">Selected Outfit</h3>
+            <p class="text-xs text-gray-400">From recommendation</p>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="aspect-[3/4] rounded-2xl bg-gradient-to-br from-purple-50 via-pink-50 to-indigo-50 flex flex-col items-center justify-center gap-2 overflow-hidden relative">
+            <div class="text-6xl animate-float">👗</div>
+            <p class="text-sm font-semibold text-gray-600 text-center px-4" id="tryon-outfit-name">Floral Anarkali Suit</p>
+            <div class="absolute top-3 right-3 bg-white rounded-full px-2.5 py-1 text-xs font-bold text-accent shadow-sm border border-accent/20">ML: M</div>
+          </div>
+          <p class="text-center text-xs text-gray-400 mt-3">💡 Best results: flat-lay or white background</p>
+        </div>
+      </div>
+
+      <!-- Panel 2: Upload -->
+      <div class="bg-white rounded-3xl shadow-card overflow-hidden animate-fade-up d2">
+        <div class="flex items-center gap-2.5 px-5 py-4 border-b border-gray-100">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-xs font-black">2</div>
+          <div>
+            <h3 class="font-bold text-sm">Your Photo</h3>
+            <p class="text-xs text-gray-400">Full-body, front-facing</p>
+          </div>
+        </div>
+        <div class="p-5">
+          <input type="file" id="tryon-file" accept="image/*" class="hidden" onchange="previewTryon(event)"/>
+          <div id="tryon-drop" class="drop-zone aspect-[3/4] rounded-2xl flex flex-col items-center justify-center cursor-pointer gap-3 text-gray-400 hover:text-accent"
+               onclick="document.getElementById('tryon-file').click()"
+               ondragover="event.preventDefault();this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="handleDrop(event)">
+            <span class="text-4xl" id="tryon-icon">🖼️</span>
+            <div class="text-center">
+              <p class="text-sm font-semibold" id="tryon-upload-label">Click or drag &amp; drop</p>
+              <p class="text-xs text-gray-400 mt-0.5">JPG, PNG, WEBP</p>
+            </div>
+          </div>
+          <img id="tryon-preview" class="hidden w-full aspect-[3/4] object-cover rounded-2xl mt-3" alt="Your photo"/>
+
+          <div class="mt-4 bg-accent-light/60 rounded-xl p-3 space-y-1.5">
+            <p class="text-xs font-bold text-accent">📸 Tips for best results</p>
+            <p class="text-xs text-gray-500">✅ Full body, standing straight</p>
+            <p class="text-xs text-gray-500">✅ Arms slightly away from body</p>
+            <p class="text-xs text-gray-500">✅ Good lighting, front-facing</p>
+            <p class="text-xs text-red-400">❌ No crossed arms or seated poses</p>
+          </div>
+
+          <button onclick="runTryon()" id="tryon-generate-btn"
+            class="mt-4 w-full bg-accent hover:bg-accent-dark text-white text-sm font-bold py-3.5 rounded-2xl shadow-accent hover:shadow-lg transition-all hover:-translate-y-0.5 active:scale-95">
+            ✨ Generate Try-On
+          </button>
+          <p class="text-center text-xs text-gray-400 mt-2.5 flex items-center justify-center gap-1">
+            <span>🤖</span> IDM-VTON model · face preserved ✨
+          </p>
+        </div>
+      </div>
+
+      <!-- Panel 3: Result -->
+      <div class="bg-white rounded-3xl shadow-card overflow-hidden animate-fade-up d3">
+        <div class="flex items-center gap-2.5 px-5 py-4 border-b border-gray-100">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-xs font-black">3</div>
+          <div>
+            <h3 class="font-bold text-sm">AI Try-On Result</h3>
+            <p class="text-xs text-gray-400">Personalised output</p>
+          </div>
+        </div>
+        <div class="p-5">
+          <!-- Placeholder -->
+          <div id="tryon-placeholder" class="aspect-[3/4] rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center gap-3 text-gray-400">
+            <span class="text-5xl opacity-25">✨</span>
+            <p class="text-sm font-medium text-center px-4">Result appears here</p>
+            <div class="text-xs text-gray-400 text-center space-y-1">
+              <p>① Upload your photo</p>
+              <p>② Outfit auto-selected</p>
+              <p>③ Face preserved ✨</p>
+            </div>
+          </div>
+
+          <!-- Loading state -->
+          <div id="tryon-loading" class="hidden aspect-[3/4] rounded-2xl bg-gradient-to-br from-accent/5 to-pink-500/5 flex-col items-center justify-center gap-5 border border-accent/10">
+            <div class="relative w-16 h-16">
+              <div class="absolute inset-0 border-4 border-accent/20 rounded-full"></div>
+              <div class="absolute inset-0 border-4 border-transparent border-t-accent border-r-pink-500 rounded-full animate-spin-slow"></div>
+              <div class="absolute inset-2 border-4 border-transparent border-b-purple-400 rounded-full animate-spin" style="animation-direction:reverse;animation-duration:1.2s"></div>
+            </div>
+            <div class="text-center">
+              <p class="text-sm font-bold text-gray-700">🤖 AI styling you…</p>
+              <p class="text-xs text-gray-400 mt-1">Generating your personalised look</p>
+              <p class="text-xs text-gray-400">Takes 30–90 seconds</p>
+            </div>
+            <!-- Agent status -->
+            <div class="w-full px-4 space-y-2">
+              <div id="vton-step-1" class="flex items-center gap-2 text-xs text-gray-500">
+                <span class="w-4 h-4 rounded-full border-2 border-accent flex items-center justify-center text-accent text-xs font-bold">✓</span>
+                <span>Photo uploaded</span>
+              </div>
+              <div id="vton-step-2" class="flex items-center gap-2 text-xs text-gray-400">
+                <div class="w-4 h-4 rounded-full border-2 border-gray-300 flex items-center justify-center">
+                  <div class="w-2 h-2 rounded-full bg-accent animate-ping"></div>
+                </div>
+                <span>IDM-VTON processing…</span>
+              </div>
+              <div id="vton-step-3" class="flex items-center gap-2 text-xs text-gray-400">
+                <span class="w-4 h-4 rounded-full border-2 border-gray-200"></span>
+                <span>Preserving facial features</span>
+              </div>
+              <div id="vton-step-4" class="flex items-center gap-2 text-xs text-gray-400">
+                <span class="w-4 h-4 rounded-full border-2 border-gray-200"></span>
+                <span>Final render &amp; quality check</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result image -->
+          <img id="tryon-result-img" class="w-full aspect-[3/4] object-cover rounded-2xl" alt="Try-On Result"/>
+          <div id="tryon-download-btn" class="hidden mt-3">
+            <a href="#" id="tryon-download-link" download="tryon_result.jpg"
+               class="flex items-center justify-center gap-2 w-full border border-gray-200 rounded-xl py-2.5 text-sm font-semibold hover:border-accent hover:text-accent transition-all">
+              ⬇️ Download Result
+            </a>
+            <button onclick="showPage('results')" class="mt-2 w-full bg-accent/10 hover:bg-accent/20 text-accent text-sm font-semibold py-2.5 rounded-xl transition-all">
+              ← Back to Results
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Before / After comparison (shown after generation) -->
+    <div id="before-after" class="hidden mt-8 bg-white rounded-3xl shadow-card p-6 animate-fade-up">
+      <h3 class="font-bold text-lg mb-5 text-center">📸 Before / After Comparison</h3>
+      <div class="grid grid-cols-2 gap-5">
+        <div class="text-center">
+          <div class="bg-gray-50 rounded-2xl overflow-hidden aspect-[3/4] mb-3">
+            <img id="ba-before" src="" alt="Before" class="w-full h-full object-cover"/>
+          </div>
+          <p class="text-sm font-semibold text-gray-600">Your Photo</p>
+        </div>
+        <div class="text-center">
+          <div class="bg-gradient-to-br from-accent/10 to-pink-500/10 rounded-2xl overflow-hidden aspect-[3/4] mb-3">
+            <img id="ba-after" src="" alt="After" class="w-full h-full object-cover"/>
+          </div>
+          <p class="text-sm font-semibold text-accent">With Outfit ✨</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 6 — ORDERS
+     ═══════════════════════════════════════════ -->
+<div id="page-orders" class="page">
+  <div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="mb-6 animate-fade-up">
+      <h2 class="font-poppins font-bold text-2xl md:text-3xl">🛒 My Orders</h2>
+      <p class="text-gray-500 text-sm mt-1">Your complete StyleAI order history · Managed by <span class="font-semibold text-accent">Post-Purchase Agent</span></p>
+    </div>
+    <div class="space-y-4" id="orders-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ORDER SUCCESS MODAL
+     ═══════════════════════════════════════════ -->
+<div id="order-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl shadow-card-lg max-w-sm w-full p-8 text-center animate-pop">
+    <div class="text-6xl mb-4 animate-bounce-in" style="animation-delay:0.1s">🎉</div>
+    <h3 class="font-poppins font-bold text-2xl mb-2">Order Placed!</h3>
+    <p class="text-gray-500 text-sm mb-6">Your outfit is on its way. Handled by the <strong class="text-accent">Post-Purchase Agent</strong>.</p>
+    <div class="bg-gray-50 rounded-2xl p-4 text-left space-y-2.5 mb-6 text-sm">
+      <div class="flex justify-between"><span class="text-gray-400">Outfit</span><span class="font-bold" id="modal-outfit-name">—</span></div>
+      <div class="flex justify-between"><span class="text-gray-400">Platform</span><span class="bg-accent/10 text-accent text-xs font-bold px-2.5 py-1 rounded-full" id="modal-platform">—</span></div>
+      <div class="flex justify-between"><span class="text-gray-400">Price</span><span class="font-black text-green-600 text-base" id="modal-price">—</span></div>
+      <div class="flex justify-between"><span class="text-gray-400">Size</span><span class="font-bold text-accent" id="modal-size">M</span></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="closeOrderModal(); showPage('orders')" class="border border-gray-200 rounded-2xl py-3 text-sm font-bold hover:border-accent hover:text-accent transition-all">View Orders</button>
+      <button onclick="closeOrderModal(); showPage('chat')" class="bg-accent text-white rounded-2xl py-3 text-sm font-bold hover:bg-accent-dark shadow-accent transition-all">Browse More</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     IMAGE ZOOM MODAL
+     ═══════════════════════════════════════════ -->
+<div id="zoom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeZoom()">
+  <div class="relative max-w-lg w-full animate-pop" onclick="event.stopPropagation()">
+    <button onclick="closeZoom()" class="absolute -top-4 -right-4 w-9 h-9 bg-white rounded-full flex items-center justify-center text-gray-800 shadow-card text-lg hover:scale-110 transition-transform">✕</button>
+    <img id="zoom-img" src="" alt="Outfit Zoom" class="w-full rounded-3xl shadow-card-lg"/>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOAST NOTIFICATION
+     ═══════════════════════════════════════════ -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-sm font-semibold px-5 py-3 rounded-2xl shadow-card-lg flex items-center gap-2 whitespace-nowrap">
+  <span id="toast-icon">❤️</span> <span id="toast-msg">Saved to favourites!</span>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════════ -->
+<script>
+/* ─── App State ─── */
+const state = {
+  currentPage: 'login',
+  gender:      'Female',
+  occasion:    'Wedding',
+  budget:      '1500-3000',
+  mlSize:      'M',
+  height:      165,
+  weight:      60,
+  body:        'Slim',
+  usualSize:   'S',
+  savedOutfits: new Set(),
+  orders:      [],
+  chatStep:    0,
+  chatAnswers: {}
+};
+
+/* ─── Navigation ─── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + id);
+  if (!el) return;
+  el.classList.add('active');
+  state.currentPage = id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Update nav
+  document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('text-accent','bg-accent-light','font-bold'));
+  const activeNav = document.getElementById('nav-' + id);
+  if (activeNav) activeNav.classList.add('text-accent','bg-accent-light','font-bold');
+  // Page-specific init
+  if (id === 'results') initResults();
+  if (id === 'orders')  buildOrders();
+  if (id === 'chat')    initChat();
+  if (id === 'profile') initProfile();
+}
+
+function gotoPage(id) { showPage(id); toggleMenu(); }
+function toggleMenu() {
+  document.getElementById('mobile-menu').classList.toggle('hidden');
+  document.getElementById('hamburger').classList.toggle('menu-open');
+}
+
+/* ─── Profile ─── */
+function initProfile() {
+  trackProgress();
+}
+function trackProgress() {
+  let filled = 0;
+  const total = 6;
+  // gender (radio)
+  if (document.querySelector('input[name="gender"]:checked')) filled++;
+  // age
+  if (document.getElementById('age-select')?.value) filled++;
+  // height (always has a value)
+  filled++;
+  // weight
+  filled++;
+  // body type chip
+  if (document.querySelector('#body-chips .chip-btn.active')) filled++;
+  // size chip
+  if (document.querySelector('#size-chips .chip-btn.active')) filled++;
+
+  const pct = Math.round((filled / total) * 100);
+  const bar = document.getElementById('profile-progress-bar');
+  const lbl = document.getElementById('profile-progress-label');
+  if (bar) bar.style.width = pct + '%';
+  if (lbl) lbl.textContent = filled + ' / ' + total + ' filled';
+}
+
+function setChipGroup(groupId, labelEl) {
+  document.querySelectorAll('#' + groupId + ' label').forEach(l => l.classList.remove('border-accent','bg-accent-light'));
+  labelEl.classList.add('border-accent','bg-accent-light');
+  state.gender = labelEl.querySelector('input')?.value || 'Female';
+}
+
+function setSingleChip(groupId, btn) {
+  document.querySelectorAll('#' + groupId + ' .chip-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (groupId === 'body-chips')  state.body      = btn.textContent.trim().replace(/\p{Emoji_Presentation}\s*/gu,'');
+  if (groupId === 'size-chips')  state.usualSize = btn.textContent.trim();
+}
+
+/* ─── Login ─── */
+function togglePw(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+}
+
+/* ─── Chat / Agent Flow ─── */
+const agents = [
+  { key:'sales',    label:'Sales Agent',          icon:'🔍', desc:'Collecting inputs'       },
+  { key:'rec',      label:'Recommendation Agent', icon:'🧠', desc:'Processing preferences'  },
+  { key:'inventory',label:'Inventory Agent',       icon:'📦', desc:'Checking availability'   },
+  { key:'fulfill',  label:'Fulfillment Agent',     icon:'🚚', desc:'Preparing best options'  },
+];
+
+const chatSteps = [
+  {
+    id: 'occasion',
+    label: 'Step 1 — Occasion',
+    question: 'What occasion are you dressing for? 🎯',
+    options: [
+      { label:'💍 Wedding', val:'Wedding' },
+      { label:'🎉 Party',   val:'Party'   },
+      { label:'😊 Casual',  val:'Casual'  },
+      { label:'💼 Office',  val:'Office'  },
+      { label:'🪔 Festive', val:'Festive' },
+    ]
+  },
+  {
+    id: 'budget',
+    label: 'Step 2 — Budget',
+    question: 'Set your budget range 💰',
+    slider: true
+  },
+];
+
+function renderAgentPipeline(activeIdx) {
+  const cont = document.getElementById('agent-pipeline');
+  if (!cont) return;
+  cont.innerHTML = agents.map((a, i) => {
+    const state = i < activeIdx ? 'done' : (i === activeIdx ? 'active' : 'idle');
+    const stateClasses = {
+      done:   'bg-green-50 border-green-200',
+      active: 'bg-accent-light border-accent/30',
+      idle:   'bg-gray-50 border-gray-200'
+    };
+    const dotBg = { done:'bg-green-500', active:'bg-accent', idle:'bg-gray-300' };
+    return `<div class="agent-step ${state} flex items-center gap-2.5 p-2.5 rounded-xl border ${stateClasses[state]} transition-all">
+      <div class="agent-dot w-3 h-3 rounded-full flex-shrink-0 ${dotBg[state]} ${state==='active'?'animate-pulse-dot':''}"></div>
+      <div class="min-w-0">
+        <p class="text-xs font-bold agent-label truncate">${a.label}</p>
+        <p class="text-xs text-gray-400 truncate">${state==='done'?'Done ✓':state==='active'?a.desc:'Waiting…'}</p>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setAgentStatus(msg) {
+  const el = document.getElementById('agent-status-msg');
+  const txt  = document.getElementById('agent-status-text');
+  if (!el || !txt) return;
+  if (msg) { txt.textContent = msg; el.classList.remove('hidden'); }
+  else      { el.classList.add('hidden'); }
+}
+
+function addBotMsg(html) {
+  return new Promise(resolve => {
+    const win = document.getElementById('chat-window');
+    if (!win) return resolve();
+    const div = document.createElement('div');
+    div.className = 'flex gap-3 bubble-enter';
+    div.innerHTML = `
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-sm flex-shrink-0">🤖</div>
+      <div class="max-w-xs md:max-w-sm bg-gray-50 border border-gray-100 rounded-2xl rounded-tl-sm px-4 py-3">${html}</div>`;
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+    resolve();
+  });
+}
+
+function addUserMsg(html) {
+  const win = document.getElementById('chat-window');
+  if (!win) return;
+  const div = document.createElement('div');
+  div.className = 'flex justify-end bubble-user';
+  div.innerHTML = `<div class="max-w-xs bg-gradient-to-br from-accent to-purple-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm font-medium">${html}</div>`;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+function showTypingDots() {
+  removeTypingDots();
+  const win = document.getElementById('chat-window');
+  if (!win) return;
+  const div = document.createElement('div');
+  div.id = 'typing-dots';
+  div.className = 'flex gap-3 bubble-enter';
+  div.innerHTML = `<div class="w-9 h-9 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-sm flex-shrink-0">🤖</div>
+    <div class="bg-gray-50 border border-gray-100 rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2">
+      <span class="dot-1"></span><span class="dot-2"></span><span class="dot-3"></span>
+    </div>`;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+function removeTypingDots() {
+  const t = document.getElementById('typing-dots');
+  if (t) t.remove();
+}
+
+function delay(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+async function initChat() {
+  state.chatStep = 0; state.chatAnswers = {};
+  const win = document.getElementById('chat-window');
+  if (!win) return;
+  win.innerHTML = '';
+  renderAgentPipeline(0);
+  document.getElementById('budget-slider-wrap')?.classList.add('hidden');
+
+  setAgentStatus('Sales Agent collecting inputs…');
+  showTypingDots();
+  await delay(800);
+  removeTypingDots();
+
+  await addBotMsg(`<p class="text-sm font-semibold">Hi! 👋 I'm <strong>StyleAI</strong></p><p class="text-sm text-gray-600 mt-1">I'll find the perfect outfit for you using our <span class="text-accent font-semibold">multi-agent AI engine</span>. Let's get started!</p>`);
+
+  await delay(400);
+  showTypingDots();
+  await delay(700);
+  removeTypingDots();
+  renderChatStep(0);
+}
+
+function renderChatStep(idx) {
+  const step = chatSteps[idx];
+  const cont = document.getElementById('chip-container');
+  const label = document.getElementById('step-label');
+  const sliderWrap = document.getElementById('budget-slider-wrap');
+  if (!cont || !label) return;
+  label.textContent = step.label;
+
+  if (step.slider) {
+    cont.innerHTML = '';
+    sliderWrap?.classList.remove('hidden');
+  } else {
+    sliderWrap?.classList.add('hidden');
+    cont.innerHTML = step.options.map(opt =>
+      `<button class="chat-chip" onclick="handleAnswer('${step.id}','${opt.val}','${opt.label}')">${opt.label}</button>`
+    ).join('');
+  }
+}
+
+async function handleAnswer(field, value, label) {
+  state.chatAnswers[field] = value;
+  if (field === 'occasion') state.occasion = value;
+  addUserMsg(label);
+  document.getElementById('chip-container').innerHTML = '';
+  document.getElementById('budget-slider-wrap')?.classList.add('hidden');
+
+  state.chatStep++;
+  const agentIdx = state.chatStep;
+  renderAgentPipeline(agentIdx);
+
+  showTypingDots();
+  await delay(600);
+  removeTypingDots();
+
+  if (state.chatStep < chatSteps.length) {
+    await addBotMsg('<p class="text-sm font-medium">Great choice! 👍 Now let me know your budget.</p>');
+    setAgentStatus('Recommendation Agent processing your preferences…');
+    await delay(400);
+    showTypingDots();
+    await delay(500);
+    removeTypingDots();
+    renderChatStep(state.chatStep);
+  } else {
+    setAgentStatus('Inventory Agent checking availability…');
+    renderAgentPipeline(2);
+    await addBotMsg('<p class="text-sm font-medium">Perfect! 🎯 Find the best outfits for you…</p>');
+    showTypingDots();
+    await delay(500); removeTypingDots();
+    await addBotMsg('<p class="text-sm font-medium">🤖 <em>Inventory Agent</em> checking availability…</p>');
+    showTypingDots();
+    await delay(700); removeTypingDots();
+    renderAgentPipeline(3);
+    setAgentStatus('Fulfillment Agent preparing the best options…');
+    await addBotMsg('<p class="text-sm font-medium">🚀 <em>Fulfillment Agent</em> is preparing recommendations…</p>');
+    showTypingDots();
+    await delay(800); removeTypingDots();
+    setAgentStatus(null);
+    showPage('results');
+  }
+}
+
+function updateBudgetDisplay(val) {
+  const el = document.getElementById('budget-display');
+  if (el) el.textContent = '₹' + parseInt(val).toLocaleString('en-IN');
+}
+
+async function handleBudgetSubmit() {
+  const slider = document.getElementById('budget-slider');
+  const val = parseInt(slider?.value || 1500);
+  state.budget = val < 1500 ? 'Under 1500' : val <= 3000 ? '1500-3000' : 'Above 3000';
+  await handleAnswer('budget', state.budget, `₹${val.toLocaleString('en-IN')}`);
+}
+
+/* ─── Sample outfit data ─── */
+const sampleOutfits = [
+  { id:1,  name:'Floral Anarkali Suit',     occasion:'Wedding', style:'Traditional', emoji:'👗🌸',
+    prices:[{p:'Amazon',v:2199},{p:'Myntra',v:1999},{p:'Ajio',v:2349}],
+    xai:['Matches your Wedding occasion','Fits ₹1500–3000 budget','Ideal for Slim body type'],
+    sizes:['S','M','L','XL'], tags:['Wedding','Traditional','Floral'] },
+  { id:2,  name:'Silk Banarasi Lehenga',    occasion:'Wedding', style:'Bridal',      emoji:'👘✨',
+    prices:[{p:'Myntra',v:4299},{p:'Amazon',v:4599},{p:'Nykaa',v:4199}],
+    xai:['Premium bridal pick','Trending this wedding season','Perfect length for your height'],
+    sizes:['S','M','L'], tags:['Wedding','Bridal','Premium'] },
+  { id:3,  name:'Embroidered Kurta Set',    occasion:'Festive', style:'Ethnic',      emoji:'🎊👚',
+    prices:[{p:'Ajio',v:1349},{p:'Amazon',v:1499},{p:'Myntra',v:1299}],
+    xai:['Ideal for Festive events','Comfortable for your weight range','Traditional ethnic appeal'],
+    sizes:['XS','S','M','L','XL'], tags:['Festive','Ethnic','Embroidered'] },
+  { id:4,  name:'Cotton Midi Dress',        occasion:'Casual',  style:'Modern',      emoji:'👗🌿',
+    prices:[{p:'Myntra',v:899},{p:'H&M',v:999},{p:'Zara',v:1199}],
+    xai:['Casual everyday comfort','Breathable cotton fabric','Flattering for Slim build'],
+    sizes:['XS','S','M','L'], tags:['Casual','Modern','Cotton'] },
+  { id:5,  name:'Palazzo Suit Set',         occasion:'Office',  style:'Formal',      emoji:'💼👔',
+    prices:[{p:'Amazon',v:1599},{p:'Ajio',v:1449},{p:'Myntra',v:1699}],
+    xai:['Professional office look','Easy movement in palazzo cut','Neutral tones for workplace'],
+    sizes:['S','M','L','XL'], tags:['Office','Formal','Palazzo'] },
+  { id:6,  name:'Sequin Party Dress',       occasion:'Party',   style:'Glamour',     emoji:'🎉✨',
+    prices:[{p:'Nykaa',v:2499},{p:'Myntra',v:2299},{p:'Ajio',v:2699}],
+    xai:['Stands out at parties','Sequin catch light beautifully','Flattering short length'],
+    sizes:['XS','S','M'], tags:['Party','Glamour','Sequin'] },
+  { id:7,  name:'Layered Ruffle Gown',      occasion:'Wedding', style:'Semi-Formal', emoji:'🌺👗',
+    prices:[{p:'Amazon',v:3199},{p:'Myntra',v:2999},{p:'Nykaa',v:3499}],
+    xai:['Elegant for wedding guests','Ruffle adds height illusion','Suitable for your body type'],
+    sizes:['S','M','L'], tags:['Wedding','Elegant','Ruffle'] },
+  { id:8,  name:'Denim Coord Set',          occasion:'Casual',  style:'Trendy',      emoji:'🧥👖',
+    prices:[{p:'Zara',v:2399},{p:'H&M',v:1999},{p:'Ajio',v:2199}],
+    xai:['Trendy casual look','Versatile for outdoor events','Matches your casual preference'],
+    sizes:['XS','S','M','L','XL'], tags:['Casual','Trendy','Denim'] },
+];
+
+/* ─── Results Page ─── */
+const AGENT_COLORS = ['green','green','green','green'];
+const PLATFORM_ICONS = { Amazon:'🟠', Myntra:'🔴', Ajio:'🔵', Nykaa:'🩷', 'H&M':'🔴', Zara:'⚫' };
+
+function initResults() {
+  // update ML stats
+  const h = document.getElementById('height-slider');
+  const w = document.getElementById('weight-slider');
+  state.height = h ? parseInt(h.value) : 165;
+  state.weight = w ? parseInt(w.value) : 60;
+  const bodyBtn = document.querySelector('#body-chips .chip-btn.active');
+  const sizeBtn = document.querySelector('#size-chips .chip-btn.active');
+  state.body      = bodyBtn ? bodyBtn.textContent.trim().replace(/\p{Emoji_Presentation}\s*/gu,'').trim() : 'Slim';
+  state.usualSize = sizeBtn ? sizeBtn.textContent.trim() : 'S';
+
+  // Compute ML size
+  const bmi = state.weight / Math.pow(state.height/100, 2);
+  state.mlSize = bmi < 18.5 ? 'S' : bmi < 23 ? 'M' : bmi < 27 ? 'L' : 'XL';
+
+  // Update banners
+  document.getElementById('ml-size-badge').textContent = state.mlSize;
+  document.getElementById('ml-height').textContent = state.height + ' cm';
+  document.getElementById('ml-weight').textContent = state.weight + ' kg';
+  document.getElementById('ml-body').textContent   = state.body;
+  document.getElementById('ml-usual').textContent  = state.usualSize;
+
+  // Meta badges
+  const badgesEl = document.getElementById('result-meta-badges');
+  if (badgesEl) {
+    badgesEl.innerHTML = [
+      `<span class="bg-accent/10 text-accent text-xs font-bold px-3 py-1 rounded-full">👤 ${state.gender}</span>`,
+      `<span class="bg-pink-500/10 text-pink-600 text-xs font-bold px-3 py-1 rounded-full">✨ ${state.occasion}</span>`,
+      `<span class="bg-green-500/10 text-green-700 text-xs font-bold px-3 py-1 rounded-full">💰 ${state.budget}</span>`,
+    ].join('');
+  }
+
+  // Show skeleton, hide real grid
+  document.getElementById('skeleton-grid').classList.remove('hidden');
+  document.getElementById('results-grid').classList.add('hidden');
+
+  // Agent complete bar
+  buildAgentCompleteBar();
+
+  // Simulate loading
+  setTimeout(buildResultsGrid, 2200);
+}
+
+function buildAgentCompleteBar() {
+  const bar = document.getElementById('agent-complete-bar');
+  if (!bar) return;
+  const agentNames = ['Sales Agent ✓','Recommendation Agent ✓','Inventory Agent ✓','Fulfillment Agent ✓'];
+  bar.innerHTML = agentNames.map((n,i) =>
+    `<span class="flex items-center gap-1.5 bg-green-50 border border-green-200 text-green-700 text-xs font-bold px-3 py-1.5 rounded-full animate-fade-in" style="animation-delay:${i*0.15}s">
+       <span class="w-2 h-2 rounded-full bg-green-500"></span>${n}
+     </span>
+     ${i<3?'<span class="text-gray-300 text-sm">→</span>':''}`
+  ).join('');
+}
+
+function buildResultsGrid() {
+  document.getElementById('skeleton-grid').classList.add('hidden');
+  const grid = document.getElementById('results-grid');
+  grid.classList.remove('hidden');
+
+  const outfits = sampleOutfits.filter(o =>
+    o.occasion === state.occasion || Math.random() > 0.4
+  ).slice(0, 8);
+
+  document.getElementById('result-title').textContent = `${outfits.length} Outfits Found`;
+
+  grid.innerHTML = '';
+  outfits.forEach((outfit, i) => {
+    const sorted = [...outfit.prices].sort((a,b) => a.v - b.v);
+    const best   = sorted[0];
+    const isSaved = state.savedOutfits.has(outfit.id);
+    const sizeMatch = outfit.sizes.includes(state.mlSize);
+
+    const card = document.createElement('div');
+    card.className = 'outfit-card bg-white rounded-3xl shadow-card overflow-hidden animate-fade-up';
+    card.style.animationDelay = (i * 0.07) + 's';
+    card.id = 'card-' + outfit.id;
+
+    card.innerHTML = `
+      <!-- Image area -->
+      <div class="relative overflow-hidden">
+        <div class="h-52 bg-gradient-to-br from-purple-50 via-pink-50 to-indigo-50 flex items-center justify-center text-5xl cursor-pointer group" onclick="openZoom('${outfit.emoji}','${outfit.name}')">
+          <span class="group-hover:scale-110 transition-transform duration-300">${outfit.emoji}</span>
+          <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all flex items-center justify-center">
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded-full w-9 h-9 flex items-center justify-center text-lg">🔍</span>
+          </div>
+        </div>
+        <!-- Badges -->
+        <div class="absolute top-2.5 left-2.5 flex gap-1.5 flex-wrap">
+          ${sizeMatch
+            ? `<span class="bg-green-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Size ${state.mlSize} ✓</span>`
+            : `<span class="bg-amber-400 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Limited</span>`
+          }
+        </div>
+        <!-- Heart button -->
+        <button class="heart-btn absolute top-2.5 right-2.5 w-9 h-9 bg-white rounded-full flex items-center justify-center shadow-card text-xl ${isSaved ? 'liked' : ''}"
+                onclick="toggleSave(${outfit.id}, this)" id="heart-${outfit.id}" aria-label="Save outfit">
+          ${isSaved ? '❤️' : '🤍'}
+        </button>
+      </div>
+
+      <!-- Card Body -->
+      <div class="p-4 space-y-3">
+        <!-- Title + tags -->
+        <div>
+          <h3 class="font-bold text-gray-900 text-sm leading-snug">${outfit.name}</h3>
+          <div class="flex gap-1.5 flex-wrap mt-1.5">
+            ${outfit.tags.map(t => `<span class="bg-gray-100 text-gray-500 text-xs font-medium px-2 py-0.5 rounded-full">${t}</span>`).join('')}
+          </div>
+        </div>
+
+        <!-- Size row -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-gray-400 font-medium">Recommended:</span>
+            <span class="bg-accent text-white text-xs font-black px-2.5 py-0.5 rounded-full">${state.mlSize}</span>
+          </div>
+          <div class="flex gap-1">
+            ${outfit.sizes.map(sz => `<span class="sz-tag ${sz === state.mlSize ? 'match' : ''}">${sz}</span>`).join('')}
+          </div>
+        </div>
+
+        <!-- XAI Box -->
+        <div class="bg-gradient-to-br from-accent/5 to-purple-500/5 border border-accent/12 rounded-xl p-3">
+          <p class="text-xs font-black text-accent mb-2">💡 Why Recommended</p>
+          ${outfit.xai.map(x => `<div class="xai-item mb-1"><div class="xai-dot"></div><span>${x}</span></div>`).join('')}
+        </div>
+
+        <!-- Price Comparison -->
+        <div class="border border-gray-100 rounded-xl overflow-hidden">
+          <p class="bg-gray-50 text-xs font-black text-gray-500 px-3 py-2 border-b border-gray-100">💰 Price Comparison</p>
+          ${sorted.map(p => `
+            <div class="flex items-center justify-between px-3 py-2 border-b border-gray-50 last:border-0 ${p.p === best.p ? 'price-best border border-green-200' : ''}">
+              <span class="text-xs font-semibold text-gray-700">${PLATFORM_ICONS[p.p]||'🛒'} ${p.p}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-black text-gray-800">₹${p.v.toLocaleString('en-IN')}</span>
+                ${p.p === best.p ? '<span class="text-xs bg-green-100 text-green-700 font-bold px-1.5 py-0.5 rounded-full">⭐ Best</span>' : ''}
+              </div>
+            </div>`).join('')}
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex gap-2 pt-1">
+          <button onclick="goTryon('${outfit.name}')"
+            class="flex-1 border-2 border-accent text-accent hover:bg-accent hover:text-white font-bold text-xs py-2.5 rounded-xl transition-all active:scale-95">
+            🪞 Try On
+          </button>
+          <button onclick="placeOrder('${outfit.name}','${best.p}',${best.v})"
+            class="flex-1 bg-accent hover:bg-accent-dark text-white font-bold text-xs py-2.5 rounded-xl shadow-accent transition-all active:scale-95 hover:-translate-y-0.5">
+            🛒 Order Now
+          </button>
+        </div>
+      </div>`;
+
+    grid.appendChild(card);
+  });
+}
+
+function shuffleCards() {
+  const grid = document.getElementById('results-grid');
+  if (!grid) return;
+  const cards = Array.from(grid.children);
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    grid.appendChild(cards[j]);
+  }
+  // Re-animate
+  cards.forEach((c, i) => {
+    c.style.animation = 'none';
+    c.style.opacity   = '0';
+    c.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+      c.style.animation = '';
+      c.style.opacity   = '';
+      c.style.transform = '';
+      c.classList.add('animate-fade-up');
+      c.style.animationDelay = (i * 0.05) + 's';
+    }, 10);
+  });
+  showToast('🔄', 'Shuffled recommendations!');
+}
+
+function toggleSave(id, btn) {
+  if (state.savedOutfits.has(id)) {
+    state.savedOutfits.delete(id);
+    btn.classList.remove('liked');
+    btn.innerHTML = '🤍';
+    showToast('🤍', 'Removed from saved');
+  } else {
+    state.savedOutfits.add(id);
+    btn.classList.add('liked');
+    btn.innerHTML = '❤️';
+    showToast('❤️', 'Saved to favourites!');
+  }
+}
+
+function showSaved() {
+  const count = state.savedOutfits.size;
+  showToast('❤️', count > 0 ? `${count} outfit${count>1?'s':''} saved` : 'No saved outfits yet');
+}
+
+function openZoom(emoji, name) {
+  const modal = document.getElementById('zoom-modal');
+  const img   = document.getElementById('zoom-img');
+  if (!modal || !img) return;
+  // Create a visual placeholder for zoom
+  img.style.display = 'none';
+  modal.classList.remove('hidden');
+  modal.querySelector('.relative').innerHTML = `
+    <button onclick="closeZoom()" class="absolute -top-4 -right-4 w-9 h-9 bg-white rounded-full flex items-center justify-center text-gray-800 shadow-card text-lg hover:scale-110 transition-transform">✕</button>
+    <div class="w-full bg-gradient-to-br from-purple-50 via-pink-50 to-indigo-50 rounded-3xl aspect-[3/4] flex flex-col items-center justify-center gap-4 shadow-card-lg">
+      <span class="text-9xl animate-float">${emoji}</span>
+      <p class="font-bold text-xl text-gray-700">${name}</p>
+    </div>`;
+}
+
+function closeZoom() {
+  document.getElementById('zoom-modal').classList.add('hidden');
+  const img = document.getElementById('zoom-modal').querySelector('.relative');
+  if (img) img.innerHTML = '';
+}
+
+/* ─── Order ─── */
+function placeOrder(name, platform, price) {
+  const order = { id: Date.now(), name, platform, price, size: state.mlSize, date: new Date().toLocaleDateString('en-IN') };
+  state.orders.unshift(order);
+
+  document.getElementById('modal-outfit-name').textContent = name;
+  document.getElementById('modal-platform').textContent    = platform;
+  document.getElementById('modal-price').textContent       = '₹' + price.toLocaleString('en-IN');
+  document.getElementById('modal-size').textContent        = state.mlSize;
+  document.getElementById('order-modal').classList.remove('hidden');
+}
+
+function closeOrderModal() {
+  document.getElementById('order-modal').classList.add('hidden');
+}
+
+function buildOrders() {
+  const list = document.getElementById('orders-list');
+  if (!list) return;
+  if (state.orders.length === 0) {
+    list.innerHTML = `<div class="text-center py-20 animate-fade-up">
+      <div class="text-6xl mb-4 animate-float">🛒</div>
+      <h3 class="font-bold text-xl mb-2">No orders yet</h3>
+      <p class="text-gray-500 mb-6">Start by browsing outfit recommendations</p>
+      <button onclick="showPage('chat')" class="bg-accent text-white font-bold px-6 py-3 rounded-2xl shadow-accent hover:bg-accent-dark transition-all">Browse Outfits →</button>
+    </div>`;
+    return;
+  }
+  list.innerHTML = state.orders.map((o, i) => `
+    <div class="bg-white rounded-2xl shadow-card p-5 flex items-center gap-4 animate-fade-up" style="animation-delay:${i*0.08}s">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent/20 to-pink-500/20 flex items-center justify-center text-2xl shrink-0">👗</div>
+      <div class="flex-1 min-w-0">
+        <p class="font-bold text-gray-900 truncate">${o.name}</p>
+        <div class="flex gap-2 mt-1 flex-wrap">
+          <span class="stat-pill">📅 ${o.date}</span>
+          <span class="stat-pill">📦 ${o.platform}</span>
+          <span class="stat-pill">🏷️ ${o.size}</span>
+        </div>
+      </div>
+      <div class="text-right shrink-0">
+        <p class="font-black text-lg text-green-600">₹${o.price.toLocaleString('en-IN')}</p>
+        <p class="text-xs text-green-500 font-medium">Delivered ✓</p>
+      </div>
+    </div>`).join('');
+}
+
+/* ─── Try-On ─── */
+function goTryon(outfitName) {
+  document.getElementById('tryon-outfit-name').textContent = outfitName;
+  showPage('tryon');
+}
+
+function previewTryon(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const preview = document.getElementById('tryon-preview');
+    const drop    = document.getElementById('tryon-drop');
+    preview.src   = ev.target.result;
+    preview.classList.remove('hidden');
+    drop.classList.add('hidden');
+    state.tryonUserImg = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('tryon-drop').classList.remove('drag-over');
+  const file = e.dataTransfer?.files?.[0];
+  if (file) previewTryon({ target: { files: [file] } });
+}
+
+async function runTryon() {
+  const userImg = state.tryonUserImg;
+  if (!userImg) {
+    showToast('⚠️', 'Please upload your photo first!');
+    return;
+  }
+
+  // Hide placeholder, show loading
+  document.getElementById('tryon-placeholder').style.display = 'none';
+  document.getElementById('tryon-loading').classList.remove('hidden');
+  document.getElementById('tryon-loading').style.display = 'flex';
+  document.getElementById('tryon-result-img').style.display = 'none';
+  document.getElementById('tryon-download-btn').classList.add('hidden');
+  document.getElementById('before-after').classList.add('hidden');
+
+  const btn = document.getElementById('tryon-generate-btn');
+  btn.innerHTML = '⏳ Generating… (30–90s)';
+  btn.disabled  = true;
+
+  // Simulate steps
+  const steps = ['vton-step-1','vton-step-2','vton-step-3','vton-step-4'];
+  for (let i = 1; i < steps.length; i++) {
+    await delay(1200);
+    const el = document.getElementById(steps[i]);
+    if (el) el.classList.replace('text-gray-400','text-accent');
+  }
+
+  await delay(1500);
+
+  // Show result (demo: use uploaded photo as placeholder since no real API)
+  document.getElementById('tryon-loading').classList.add('hidden');
+  document.getElementById('tryon-loading').style.display = 'none';
+
+  const resultImg = document.getElementById('tryon-result-img');
+  resultImg.src   = userImg; // In real app this would be API response
+  resultImg.style.display = 'block';
+  document.getElementById('tryon-download-btn').classList.remove('hidden');
+
+  // Before/after
+  document.getElementById('ba-before').src = userImg;
+  document.getElementById('ba-after').src  = userImg;
+  document.getElementById('before-after').classList.remove('hidden');
+
+  btn.innerHTML = '✨ Generate Again';
+  btn.disabled  = false;
+  showToast('✨', 'Try-on complete!');
+}
+
+/* ─── Toast ─── */
+let toastTimer;
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent  = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ─── Init ─── */
+window.addEventListener('load', () => {
+  showPage('login');
+  // Init gender highlight
+  const firstGender = document.querySelector('#gender-group label');
+  if (firstGender) firstGender.classList.add('border-accent','bg-accent-light');
+});
+</script>
+</body>
+</html>

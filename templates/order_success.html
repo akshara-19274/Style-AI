@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}StyleAI — Order Placed!{% endblock %}
+
+{% block body %}
+<nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-sm">
+  <div class="h-16 flex items-center px-5">
+    <div class="flex items-center gap-2 font-poppins font-bold text-xl">
+      <span class="text-2xl animate-float">👗</span>
+      <span>Style<span class="grad-text">AI</span></span>
+    </div>
+  </div>
+</nav>
+
+<div class="flex">
+  {% include '_sidebar.html' %}
+
+  <main class="flex-1 bg-beige flex items-center justify-center p-6 min-h-[calc(100vh-4rem)]">
+    <div class="w-full max-w-md animate-fade-up">
+      <div class="bg-white rounded-3xl shadow-card-lg p-8 text-center">
+
+        <!-- Success icon -->
+        <div class="text-7xl mb-4 animate-bounce-in">🎉</div>
+        <h2 class="font-poppins font-bold text-2xl mb-2">Order Placed!</h2>
+        <p class="text-gray-500 text-sm mb-7">{{ message }}</p>
+
+        <!-- Order details -->
+        <div class="bg-gray-50 rounded-2xl p-4 text-left space-y-3 mb-6 text-sm text-gray-600">
+          <div class="flex justify-between items-center">
+            <span class="text-gray-400">Outfit</span>
+            <span class="font-bold text-gray-900 max-w-xs text-right">{{ outfit_name }}</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-400">Platform</span>
+            <span class="bg-accent/10 text-accent text-xs font-bold px-3 py-1 rounded-full">{{ platform }}</span>
+          </div>
+        </div>
+
+        <!-- Return policy -->
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-left mb-4">
+          <p class="text-xs font-bold text-blue-700 mb-1">↩️ Return Policy</p>
+          <p class="text-xs text-blue-600">{{ return_policy }}</p>
+        </div>
+
+        <!-- Size tip -->
+        <div class="bg-accent-light border border-accent/20 rounded-2xl p-4 text-left mb-6">
+          <p class="text-xs font-bold text-accent mb-1">💡 Styling Tip</p>
+          <p class="text-xs text-gray-600">{{ size_tip }}</p>
+        </div>
+
+        <!-- Agent credit -->
+        <div class="flex items-center justify-center gap-2 text-xs text-gray-400 mb-6">
+          <span class="w-2 h-2 rounded-full bg-green-500"></span>
+          Handled by <strong class="text-accent">Post-Purchase Agent</strong>
+        </div>
+
+        <!-- Actions -->
+        <div class="grid grid-cols-2 gap-3">
+          <a href="{{ url_for('orders') }}" class="border-2 border-gray-200 hover:border-accent text-gray-700 hover:text-accent font-bold text-sm py-3 rounded-2xl transition-all text-center" id="view-orders-btn">
+            View Orders
+          </a>
+          <button onclick="history.back()" class="bg-accent hover:bg-accent-dark text-white font-bold text-sm py-3 rounded-2xl shadow-accent transition-all text-center" id="browse-more-btn">
+            Browse More
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

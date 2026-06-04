@@ -1,0 +1,97 @@
+{
+  "train_acc": 94.32,
+  "test_acc": 94.03,
+  "precision": 94.15,
+  "recall": 94.03,
+  "weighted_f1": 94.03,
+  "macro_f1": 94.73,
+  "cv_mean": 92.44,
+  "cv_std": 2.16,
+  "cv_scores": [
+    94.03,
+    95.45,
+    90.91,
+    89.39,
+    92.42
+  ],
+  "train_size": 264,
+  "test_size": 67,
+  "total_size": 331,
+  "classes": [
+    "L",
+    "M",
+    "S",
+    "XL"
+  ],
+  "confusion_matrix": [
+    [
+      23,
+      1,
+      0,
+      0
+    ],
+    [
+      2,
+      20,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      8,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      12
+    ]
+  ],
+  "class_rows": [
+    {
+      "label": "L",
+      "precision": 92.0,
+      "recall": 95.8,
+      "f1": 93.9,
+      "support": 24
+    },
+    {
+      "label": "M",
+      "precision": 90.9,
+      "recall": 90.9,
+      "f1": 90.9,
+      "support": 22
+    },
+    {
+      "label": "S",
+      "precision": 100.0,
+      "recall": 88.9,
+      "f1": 94.1,
+      "support": 9
+    },
+    {
+      "label": "XL",
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "support": 12
+    }
+  ],
+  "feature_names": [
+    "Height (cm)",
+    "Weight (kg)",
+    "Body Type",
+    "Usual Size"
+  ],
+  "feature_importance": [
+    4.02,
+    93.89,
+    0.18,
+    1.9
+  ],
+  "tree_depth": 4,
+  "tree_leaves": 13,
+  "n_features": 4
+}

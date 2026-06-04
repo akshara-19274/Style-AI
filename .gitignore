@@ -1,0 +1,41 @@
+# ── Secrets & Credentials (NEVER commit these) ────────────────────────────────
+.env
+firebase_credentials.json
+
+# ── Python cache ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# ── Virtual environments ───────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── Database (contains real user data) ────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── User-uploaded images (privacy) ────────────────────────────────────────────
+static/tryon_results/
+
+# ── ML model binaries (regenerate with train_model.py) ────────────────────────
+models/*.pkl
+
+# ── IDE & OS files ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+
+# ── Distribution / build ──────────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/

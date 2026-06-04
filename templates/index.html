@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% block title %}StyleAI — My Assistant{% endblock %}
+
+{% block body %}
+<!-- Navbar -->
+<nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-sm">
+  <div class="h-16 flex items-center px-5 justify-between">
+    <div class="flex items-center gap-2 font-poppins font-bold text-xl">
+      <span class="text-2xl animate-float">👗</span>
+      <span>Style<span class="grad-text">AI</span></span>
+    </div>
+    <a href="{{ url_for('chat') }}" class="text-sm font-semibold text-gray-500 hover:text-accent transition-colors">New Search</a>
+  </div>
+</nav>
+
+<div class="flex">
+  {% include '_sidebar.html' %}
+
+  <main class="flex-1 bg-beige p-4 md:p-6">
+    <div class="max-w-3xl mx-auto">
+
+      <!-- Header -->
+      <div class="text-center mb-5 animate-fade-up">
+        <div class="inline-flex items-center gap-2 bg-accent-light text-accent text-sm font-bold px-5 py-2 rounded-full mb-3">
+          <span>🧠</span> Agent-Based Recommendation Engine
+        </div>
+        <h2 class="font-poppins font-bold text-2xl md:text-3xl">What are you looking for?</h2>
+        <p class="text-gray-500 text-sm mt-1">Our AI agents are standing by to assist you.</p>
+      </div>
+
+      <!-- Agent Pipeline -->
+      <div class="bg-white rounded-2xl shadow-card p-5 mb-4 animate-fade-up d1">
+        <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-4">🤖 Agent Pipeline Status</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="agent-pipeline">
+          <div class="flex items-center gap-2 bg-accent-light border border-accent/30 rounded-xl p-2.5">
+            <div class="agent-step-dot active"></div>
+            <div><p class="text-xs font-bold text-accent">Sales Agent</p><p class="text-xs text-gray-400">Collecting inputs</p></div>
+          </div>
+          <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+            <div class="agent-step-dot idle"></div>
+            <div><p class="text-xs font-bold text-gray-500">Recommendation</p><p class="text-xs text-gray-400">Waiting…</p></div>
+          </div>
+          <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+            <div class="agent-step-dot idle"></div>
+            <div><p class="text-xs font-bold text-gray-500">Inventory</p><p class="text-xs text-gray-400">Waiting…</p></div>
+          </div>
+          <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+            <div class="agent-step-dot idle"></div>
+            <div><p class="text-xs font-bold text-gray-500">Fulfillment</p><p class="text-xs text-gray-400">Waiting…</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat window -->
+      <div class="bg-white rounded-3xl shadow-card-lg overflow-hidden flex flex-col animate-fade-up d2" style="min-height:420px">
+        <div id="chat-window" class="flex-1 overflow-y-auto p-5 md:p-6 space-y-5" style="max-height:360px">
+          <!-- Welcome message -->
+          <div class="flex gap-3 animate-fade-up">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-sm flex-shrink-0">🤖</div>
+            <div class="max-w-xs bg-gray-50 border border-gray-100 rounded-2xl rounded-tl-sm px-4 py-3">
+              <p class="text-sm font-semibold">Hi <strong>{{ user.split('@')[0] | capitalize }}</strong>! 👋 I'm <strong>StyleAI</strong>.</p>
+              <p class="text-sm text-gray-600 mt-1">Let's find your perfect outfit using our <span class="text-accent font-semibold">multi-agent AI engine</span>!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hidden form -->
+        <form method="GET" action="{{ url_for('recommend') }}" id="recommend-form" class="hidden">
+          <input type="hidden" name="gender"   id="form-gender"   value="{{ profile.gender }}"/>
+          <input type="hidden" name="occasion" id="form-occasion"/>
+          <input type="hidden" name="budget"   id="form-budget"/>
+        </form>
+
+        <!-- Input area -->
+        <div class="border-t border-gray-100 p-4 md:p-5 bg-gray-50/50" id="chat-input-area">
+          <p class="text-xs text-gray-400 uppercase tracking-widest font-bold mb-3" id="step-label">Step 1 — Occasion</p>
+          <div id="chip-container" class="flex flex-wrap gap-2.5"></div>
+
+          <!-- Budget slider (step 2) -->
+          <div id="budget-slider-wrap" class="hidden mt-4">
+            <div class="flex justify-between text-sm font-bold text-gray-700 mb-2">
+              <span>Budget Range</span>
+              <span id="budget-display" class="text-accent">₹1,500</span>
+            </div>
+            <input type="range" min="500" max="5000" step="100" value="1500" id="budget-slider" class="w-full"
+                   oninput="updateBudgetDisplay(this.value)"/>
+            <div class="flex justify-between text-xs text-gray-400 mt-1.5"><span>₹500</span><span>₹2,500</span><span>₹5,000+</span></div>
+            <button onclick="submitBudget()" class="mt-4 w-full bg-accent hover:bg-accent-dark text-white font-bold py-3 rounded-xl shadow-accent transition-all hover:-translate-y-0.5 active:scale-95" id="find-outfits-btn">
+              Find Outfits 🎯
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const profileGender = "{{ profile.gender | default('Female') }}";
+
+const steps = [
+  {
+    id:'occasion', label:'Step 1 — Occasion',
+    question:'What occasion are you dressing for? 🎯',
+    options:[ {label:'💍 Wedding',val:'Wedding'},{label:'🎉 Party',val:'Party'},{label:'😊 Casual',val:'Casual'},{label:'💼 Office',val:'Office'},{label:'🪔 Festive',val:'Festive'} ]
+  },
+  {
+    id:'budget', label:'Step 2 — Budget',
+    question:'Set your budget range 💰',
+    slider:true
+  }
+];
+
+let currentStep = 0;
+const answers = {};
+const chatWindow = document.getElementById('chat-window');
+
+function addBotMsg(html) {
+  return new Promise(resolve => {
+    const div = document.createElement('div');
+    div.className = 'flex gap-3 animate-fade-up';
+    div.innerHTML = `<div class="w-9 h-9 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-sm flex-shrink-0">🤖</div>
+      <div class="max-w-xs bg-gray-50 border border-gray-100 rounded-2xl rounded-tl-sm px-4 py-3">${html}</div>`;
+    chatWindow.appendChild(div);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+    resolve();
+  });
+}
+function addUserMsg(text) {
+  const div = document.createElement('div');
+  div.className = 'flex justify-end animate-fade-up';
+  div.innerHTML = `<div class="max-w-xs bg-gradient-to-br from-accent to-purple-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm font-medium">${text}</div>`;
+  chatWindow.appendChild(div); chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+function showTyping() {
+  removeTyping();
+  const div = document.createElement('div');
+  div.id='typing-ind'; div.className='flex gap-3 animate-fade-up';
+  div.innerHTML=`<div class="w-9 h-9 rounded-full bg-gradient-to-br from-accent to-pink-500 flex items-center justify-center text-white text-sm flex-shrink-0">🤖</div>
+    <div class="bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3 flex items-center gap-1.5">
+      <span class="dot-1"></span><span class="dot-2"></span><span class="dot-3"></span>
+    </div>`;
+  chatWindow.appendChild(div); chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+function removeTyping()  { const t=document.getElementById('typing-ind'); if(t) t.remove(); }
+const delay = ms => new Promise(r=>setTimeout(r,ms));
+
+function updateAgentPipeline(activeIdx) {
+  const pipeline = document.getElementById('agent-pipeline');
+  const agents = [
+    {label:'Sales Agent',    desc:{0:'Collecting inputs'}},
+    {label:'Recommendation', desc:{0:'Processing…'}},
+    {label:'Inventory',      desc:{0:'Checking…'}},
+    {label:'Fulfillment',    desc:{0:'Preparing…'}},
+  ];
+  pipeline.innerHTML = agents.map((a,i) => {
+    const state = i < activeIdx ? 'done' : (i===activeIdx ? 'active' : 'idle');
+    const cls   = {done:'bg-green-50 border-green-200',active:'bg-accent-light border-accent/30',idle:'bg-gray-50 border-gray-200'}[state];
+    const lbl   = {done:'text-green-700',active:'text-accent',idle:'text-gray-500'}[state];
+    const desc  = state==='done' ? 'Done ✓' : state==='active' ? (a.desc[0]||'Processing…') : 'Waiting…';
+    return `<div class="flex items-center gap-2 ${cls} border rounded-xl p-2.5">
+      <div class="agent-step-dot ${state}"></div>
+      <div><p class="text-xs font-bold ${lbl} truncate">${a.label}</p><p class="text-xs text-gray-400">${desc}</p></div>
+    </div>`;
+  }).join('');
+  // Update agent pipeline
+  if(activeIdx < 4) { /* pipeline updated above */ }
+}
+
+function renderStep(idx) {
+  const s = steps[idx];
+  document.getElementById('step-label').textContent = s.label;
+  const cont = document.getElementById('chip-container');
+  const sw   = document.getElementById('budget-slider-wrap');
+  if(s.slider) {
+    cont.innerHTML=''; sw.classList.remove('hidden');
+  } else {
+    sw.classList.add('hidden');
+    cont.innerHTML = s.options.map(o=>
+      `<button class="chat-chip" onclick="handleAnswer('${s.id}','${o.val}','${o.label}')">${o.label}</button>`
+    ).join('');
+  }
+}
+
+async function handleAnswer(field, value, label) {
+  answers[field]=value;
+  addUserMsg(label);
+  document.getElementById('chip-container').innerHTML='';
+  document.getElementById('budget-slider-wrap').classList.add('hidden');
+  currentStep++;
+  updateAgentPipeline(currentStep);
+  showTyping(); await delay(650); removeTyping();
+  if(currentStep < steps.length) {
+    await addBotMsg('<p class="text-sm font-medium">Great choice! 👍 Now let me know your budget.</p>');
+    await delay(350); showTyping(); await delay(500); removeTyping();
+    renderStep(currentStep);
+  } else {
+    await addBotMsg('<p class="text-sm font-medium">Perfect! 🎯 Searching the best outfits for you…</p>');
+    showTyping(); await delay(600); removeTyping();
+    updateAgentPipeline(2);
+    await addBotMsg('<p class="text-sm font-medium">🤖 <em>Inventory Agent</em> checking availability…</p>');
+    showTyping(); await delay(700); removeTyping();
+    updateAgentPipeline(3);
+    await addBotMsg('<p class="text-sm font-medium">🚀 <em>Fulfillment Agent</em> preparing your recommendations…</p>');
+    showTyping(); await delay(600); removeTyping();
+    document.getElementById('form-gender').value   = profileGender;
+    document.getElementById('form-occasion').value = answers['occasion'] || '';
+    document.getElementById('form-budget').value   = answers['budget']   || '';
+    document.getElementById('recommend-form').submit();
+  }
+}
+
+function updateBudgetDisplay(val) {
+  document.getElementById('budget-display').textContent = '₹' + parseInt(val).toLocaleString('en-IN');
+}
+
+function submitBudget() {
+  const val = parseInt(document.getElementById('budget-slider').value);
+  const budget = val < 1500 ? 'Under 1500' : val <= 3000 ? '1500-3000' : 'Above 3000';
+  handleAnswer('budget', budget, '₹' + val.toLocaleString('en-IN'));
+}
+
+window.addEventListener('load', async () => {
+  await delay(600); showTyping(); await delay(700); removeTyping();
+  renderStep(0);
+});
+</script>
+{% endblock %}

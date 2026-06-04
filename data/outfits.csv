@@ -1,0 +1,189 @@
+outfit_id,outfit_name,gender,occasion,price,available_sizes,image_path
+O001,Blue Silk Saree,Female,Wedding,2800,S|M|L,static/images/blue_silk_saree.jpg
+O002,Red Bridal Lehenga,Female,Wedding,4500,M|L|XL,static/images/red_bridal_lehenga.jpg
+O003,Pink Anarkali Suit,Female,Wedding,2200,S|M|L|XL,static/images/pink_anarkali.jpg
+O004,Golden Banarasi Saree,Female,Wedding,3500,S|M|L,static/images/golden_banarasi.jpg
+O005,Off-White Salwar Kameez,Female,Wedding,1800,S|M|L|XL,static/images/offwhite_salwar.jpg
+O006,Purple Georgette Saree,Female,Wedding,2600,M|L|XL,static/images/purple_georgette.jpg
+O007,Maroon Velvet Lehenga,Female,Wedding,5500,S|M|L,static/images/maroon_velvet.jpg
+O008,Peach Embroidered Kurti,Female,Wedding,1400,S|M|L|XL,static/images/peach_kurti.jpg
+O009,Navy Blue Sherwani,Male,Wedding,4200,M|L|XL,static/images/navy_sherwani.jpg
+O010,Cream Bandhgala Suit,Male,Wedding,3800,S|M|L,static/images/cream_bandhgala.jpg
+O011,Black Indo-Western Suit,Male,Wedding,3200,M|L|XL,static/images/black_indo_western.jpg
+O012,Royal Blue Sherwani,Male,Wedding,4800,S|M|L|XL,static/images/royal_blue_sherwani.jpg
+O013,Short Sleeve Shirt,Male,Wedding,1600,S|M|L|XL,static/images/short_sleeve.jpg
+O014,Maroon Jodhpuri Suit,Male,Wedding,3500,M|L|XL,static/images/maroon_jodhpuri.jpg
+O015,White Kurta,Male,Wedding,1200,S|M|L,static/images/white_kurta.jpg
+O016,Black Sequin Dress,Female,Party,2100,S|M|L,static/images/black_sequin_dress.jpg
+O017,Red Bodycon Dress,Female,Party,1800,S|M|L|XL,static/images/red_bodycon.jpg
+O018,Royal Blue Cocktail Dress,Female,Party,2500,S|M|L,static/images/blue_cocktail.jpg
+O019,Gold Shimmer Top & Skirt,Female,Party,1600,S|M|L|XL,static/images/gold_shimmer.jpg
+O020,Purple Party Gown,Female,Party,2900,M|L|XL,static/images/purple_gown.jpg
+O021,Green Wrap Dress,Female,Party,1400,S|M|L|XL,static/images/green_wrap_dress.jpg
+O022,Silver Halter Neck Dress,Female,Party,2300,S|M|L,static/images/silver_halter.jpg
+O023,Off-Shoulder Floral Dress,Female,Party,1900,S|M|L|XL,static/images/floral_off_shoulder.jpg
+O024,Black Slim Fit Tuxedo,Male,Party,3600,M|L|XL,static/images/black_tuxedo.jpg
+O025,Navy Blazer & Chinos,Male,Party,2800,S|M|L|XL,static/images/navy_blazer.jpg
+O026,Grey Formal Party Suit,Male,Party,3200,M|L|XL,static/images/grey_party_suit.jpg
+O027,White Linen Shirt,Male,Party,1500,S|M|L|XL,static/images/white_linen.jpg
+O028,Maroon Velvet Blazer,Male,Party,2600,S|M|L,static/images/maroon_blazer.jpg
+O029,Black Printed Shirt,Male,Party,1300,S|M|L|XL,static/images/black_printed_shirt.jpg
+O030,Burgundy Silk Shirt,Male,Party,1700,M|L|XL,static/images/burgundy_shirt.jpg
+O031,Blue Denim Jacket,Female,Casual,900,S|M|L|XL,static/images/denim_jacket_female.jpg
+O032,White Crop Top,Female,Casual,700,S|M|L|XL,static/images/crop_top_joggers.jpg
+O033,Olive Green Co-ord Set,Female,Casual,1100,S|M|L,static/images/olive_coord.jpg
+O034,Floral Midi Dress,Female,Casual,1300,S|M|L|XL,static/images/floral_midi.jpg
+O035,Pink Hoodie,Female,Casual,1000,S|M|L|XL,static/images/pink_hoodie.jpg
+O036,Yellow Kurti,Female,Casual,800,S|M|L|XL,static/images/yellow_kurti.jpg
+O037,Striped Shirt,Female,Casual,950,S|M|L,static/images/striped_shirt_female.jpg
+O038,Beige Linen Jumpsuit,Female,Casual,1400,S|M|L|XL,static/images/beige_jumpsuit.jpg
+O039,White T-Shirt,Male,Casual,700,S|M|L|XL,static/images/white_tshirt.jpg
+O040,Black Hoodie,Male,Casual,1100,S|M|L|XL,static/images/black_hoodie.jpg
+O041,Grey Sweatshirt,Male,Casual,900,S|M|L|XL,static/images/grey_sweatshirt.jpg
+O042,Blue Denim Shirt,Male,Casual,1000,S|M|L|XL,static/images/denim_shirt.jpg
+O043,Green Polo T-Shirt,Male,Casual,800,S|M|L|XL,static/images/polo_shirts.jpg
+O044,Striped T-Shirt,Male,Casual,750,S|M|L|XL,static/images/striped_tshirt.jpg
+O045,White Linen Shirt,Male,Casual,950,S|M|L|XL,static/images/linen_shirts.jpg
+O046,Navy Blue Kurta,Male,Casual,1200,S|M|L|XL,static/images/navy_kurta.jpg
+O047,White Formal Shirt,Female,Office,1600,S|M|L|XL,static/images/white_formal_female.jpg
+O048,Black Blazer,Female,Office,2200,S|M|L,static/images/black_blazer.jpg
+O049,Navy Blue Formal Suit,Female,Office,2800,M|L|XL,static/images/navy_formal_female.jpg
+O050,Pink Shirt,Female,Office,1400,S|M|L|XL,static/images/pink_shirt.jpg
+O051,Beige Formal Kurti Set,Female,Office,1800,S|M|L|XL,static/images/beige_formal_kurti.jpg
+O052,Dark Green Blazer,Female,Office,2400,S|M|L,static/images/green_blazer_female.jpg
+O053,Blue Formal Shirt,Female,Office,1500,S|M|L|XL,static/images/blue_formal_female.jpg
+O054,Cream Salwar Suit,Female,Office,1300,S|M|L|XL,static/images/cream_salwar_office.jpg
+O055,Black Formal Suit blazer,Male,Office,3800,M|L|XL,static/images/ black_formal_suit.jpg
+O056,White Shirt ,Male,Office,1200,S|M|L|XL,static/images/white_shirt.jpg
+O057,Navy Blue Blazer ,Male,Office,2600,S|M|L|XL,static/images/navy_blazer.jpg
+O058,Light Blue Formal Shirt,Male,Office,900,S|M|L|XL,static/images/light_blue_formal.jpg
+O059,Charcoal Grey blazer,Male,Office,3200,M|L|XL,static/images/charcoal_blazer.jpg
+O060,black Formal Kurta,Male,Office,1400,S|M|L|XL,static/images/black_formal_kurta.jpg
+O061,Dark Navy Trouser ,Male,Office,1600,S|M|L|XL,static/images/dark_navy_office.jpg
+O062,White Trouser ,Male,Office,1100,S|M|L|XL,static/images/white_buttondown.jpg
+O063,pink Banarasi Saree,Female,Festive,2600,S|M|L,static/images/red_banarasi.jpg
+O064,maroon plain Saree,Female,Festive,3200,M|L|XL,static/images/orange_kanjivaram.jpg
+O065,Yellow Lehenga,Female,Festive,2800,S|M|L|XL,static/images/yellow_lehenga.jpg
+O066,Dark green silk Saree,Female,Festive,2400,S|M|L,static/images/green_pattu.jpg
+O067,Lavender Suit,Female,Festive,1600,S|M|L|XL,static/images/pink_chanderi.jpg
+O068, Sharara Set,Female,Festive,2100,S|M|L,static/images/magenta_sharara.jpg
+O069,Black kurti set ,Female,Festive,1400,S|M|L|XL,static/images/turquoise_salwar.jpg
+O070, Anarkali Gown,Female,Festive,3000,M|L|XL,static/images/golden_anarkali.jpg
+O071,Blue crop top,Female,Festive,1800,S|M|L|XL,static/images/saffron_kurta.jpg
+O072,White Kurta,Male,Festive,1200,S|M|L|XL,static/images/white_cotton_kurta.jpg
+O073,Green Silk Nehru Jacket Set,Male,Festive,2400,M|L|XL,static/images/green_nehru.jpg
+O074,Red Embroidered Kurta,Male,Festive,2000,S|M|L|XL,static/images/red_embroidered_kurta.jpg
+O075,Blue Ikat Kurta,Male,Festive,1600,S|M|L,static/images/blue_ikat.jpg
+O076,Yellow Kurta Set,Male,Festive,1400,S|M|L|XL,static/images/yellow_dhoti.jpg
+O077,Pastel Pink Silk Gown,Female,Wedding,3400,S|M|L,static/images/pastel_pink_gown.jpg
+O078,Sea Green Sharara,Female,Wedding,2700,M|L|XL,static/images/sea_green_sharara.jpg
+O079,Copper Zardozi Lehenga,Female,Wedding,6000,S|M|L,static/images/copper_lehenga.jpg
+O080,Lavender Net Saree,Female,Wedding,2300,S|M|L|XL,static/images/lavender_net.jpg
+O081,Teal Silk Sherwani,Male,Wedding,4000,M|L|XL,static/images/teal_sherwani.jpg
+O082,Pink Blazer,Male,Wedding,2800,S|M|L|XL,static/images/pink_blazer.jpg
+O083,Printed Sherwani,Male,Wedding,1800,S|M|L|XL,static/images/printed_sherwani.jpg
+O084,Emerald Green Sherwani,Male,Wedding,5000,M|L|XL,static/images/emerald_sherwani.jpg
+O085,Metallic Silver Gown,Female,Party,3100,S|M|L,static/images/metallic_silver.jpg
+O086,Teal Satin Slip Dress,Female,Party,2000,S|M|L|XL,static/images/teal_slip.jpg
+O087,Hot Pink Mini Dress,Female,Party,1700,S|M|L,static/images/hot_pink_mini.jpg
+O088,Cobalt Blue Jumpsuit,Female,Party,2200,S|M|L|XL,static/images/cobalt_jumpsuit.jpg
+O089,Crochet Sweater Dress,Female,Party,1900,S|M|L,static/images/crochet_dress.jpg
+O090,Champagne Maxi Dress,Female,Party,2700,M|L|XL,static/images/champagne_maxi.jpg
+O091,Olive Blazer,Male,Party,2100,S|M|L|XL,static/images/olive_blazer.jpg
+O092,Cobalt Blue Shirt,Male,Party,1400,S|M|L|XL,static/images/cobalt_shirt.jpg
+O093,Black Turtleneck,Male,Party,1800,S|M|L|XL,static/images/black_turtleneck.jpg
+O094,Printed Linen Shirt,Male,Party,1600,S|M|L|XL,static/images/printed_linen.jpg
+O095,Lavender Kurti & Pants,Female,Casual,850,S|M|L|XL,static/images/lavender_kurti.jpg
+O096,Teal Tracksuit,Female,Casual,1100,S|M|L|XL,static/images/teal_tracksuit.jpg
+O097,White Cotton Maxi Dress,Female,Casual,1200,S|M|L|XL,static/images/white_maxi.jpg
+O098,Mustard Coord Set,Female,Casual,1300,S|M|L,static/images/mustard_coord.jpg
+O099,Rust Linen Shirt,Male,Casual,850,S|M|L|XL,static/images/rust_linen_shorts.jpg
+O100,Cream Shirt,Male,Casual,1000,S|M|L|XL,static/images/Cream_shirt.jpg
+O101,Orange Saree,Female,Office,2200,S|M|L,static/images/orange_saree.jpg
+O102,Teal Formal Blazer,Female,Office,2600,M|L|XL,static/images/teal_blazer.jpg
+O103,Ivory Kurti,Female,Office,1500,S|M|L|XL,static/images/ivory_kurti.jpg
+O104,Charcoal Formal Suit,Male,Office,3500,M|L|XL,static/images/charcoal_formal.jpg
+O105,Dark Teal Blazer,Male,Office,2800,S|M|L|XL,static/images/dark_teal_blazer.jpg
+O106,Olive Slim Fit Trousers Set,Male,Office,1700,S|M|L|XL,static/images/olive_trousers.jpg
+O107,Pattu Saree,Female,Festive,4000,S|M|L,static/images/maroon_saree.jpg
+O108,Blue Lehenga Choli,Female,Festive,3600,M|L|XL,static/images/blue_lehenga.jpg
+O109,Maroon Chudidhar,Female,Festive,1800,S|M|L|XL,static/images/maroon_chudidhar.jpg
+O110,Peacock Blue Saree,Female,Festive,2600,S|M|L,static/images/peacock_saree.jpg
+O111,Purple Brocade Sherwani,Male,Festive,3200,M|L|XL,static/images/purple_sherwani.jpg
+O112,Mustard Silk Kurta Set,Male,Festive,2200,S|M|L|XL,static/images/mustard_kurta.jpg
+O113,Brick Red Bandhani Kurta,Male,Festive,1600,S|M|L|XL,static/images/brick_red_kurta.jpg
+O114,Cream Embroidered Sherwani,Male,Festive,4500,M|L|XL,static/images/cream_sherwani.jpg
+O115,Ivory Lace Gown,Female,Wedding,5200,S|M|L,static/images/ivory_lace_gown.jpg
+O116,Coral Anarkali Suit,Female,Wedding,2000,S|M|L|XL,static/images/coral_anarkali.jpg
+O117,Elegant Blue Lehenga,Female,Wedding,4800,M|L|XL,static/images/elegant_blue.jpg
+O118,Sand Gold Silk Saree,Female,Wedding,3000,S|M|L|XL,static/images/sand_gold_saree.jpg
+O119,Charcoal Grey Sherwani,Male,Wedding,4100,M|L|XL,static/images/charcoal_sherwani.jpg
+O120,Lilac Bandhgala Suit,Male,Wedding,3700,S|M|L,static/images/lilac_bandhgala.jpg
+O121,Sage Salwar Kameez,Female,Wedding,1700,S|M|L|XL,static/images/sage_salwar.jpg
+O122,Cobalt Blue Blazer,Male,Wedding,3000,S|M|L|XL,static/images/cobalt_blazer_wedding.jpg
+O123,Rose Gold Party Dress,Female,Party,2400,S|M|L,static/images/rose_gold_dress.jpg
+O124,Mint Green Skirt & Top,Female,Party,1500,S|M|L|XL,static/images/mint_skirt_top.jpg
+O125,Black & White Striped Suit,Male,Party,2900,M|L|XL,static/images/striped_suit.jpg
+O126,Turquoise Blazer,Male,Party,2200,S|M|L|XL,static/images/turquoise_blazer.jpg
+O127,Terracotta Kurti,Female,Casual,950,S|M|L|XL,static/images/terracotta_kurti.jpg
+O128,Light Blue Dungaree,Female,Casual,1100,S|M|L|XL,static/images/blue_dungaree.jpg
+O129,Charcoal Grey Polo,Male,Casual,1050,S|M|L|XL,static/images/charcoal_polo.jpg
+O130,Navy Printed Shirt,Male,Casual,880,S|M|L|XL,static/images/navy_printed_shorts.jpg
+O131,Mauve Formal Saree,Female,Office,2100,S|M|L,static/images/mauve_formal_saree.jpg
+O132,Dusty Blue Formal Shirt,Male,Office,950,S|M|L|XL,static/images/dusty_blue_formal.jpg
+O133,Copper Silk Dupatta Set,Female,Festive,2800,S|M|L|XL,static/images/copper_dupatta.jpg
+O134,Emerald Silk Kurta,Male,Festive,2900,S|M|L|XL,static/images/emerald_kurta.jpg
+O135,Blush Pink Crop & Palazzo,Female,Casual,1000,S|M|L|XL,static/images/blush_palazzo.jpg
+O136,Burgundy Wool Blazer,Male,Party,3100,M|L|XL,static/images/burgundy_wool.jpg
+O137,Sky Blue Formal Saree,Female,Office,1900,S|M|L,static/images/sky_formal_saree.jpg
+O138,Forest Green Sherwani,Male,Wedding,4600,M|L|XL,static/images/forest_sherwani.jpg
+O139,Tangerine Salwar Set,Female,Festive,1700,S|M|L|XL,static/images/tangerine_salwar.jpg
+O140,Indigo Linen Shirt,Male,Casual,850,S|M|L|XL,static/images/indigo_linen.jpg
+O141,Warm Palazzo Set,Female,Casual,1200,S|M|L|XL,static/images/beige_palazzo_casual.jpg
+O142,Steel Blue Suit,Male,Office,3300,M|L|XL,static/images/steel_blue_suit.jpg
+O143,Olive Printed Maxi Dress,Female,Casual,1100,S|M|L|XL,static/images/olive_maxi.jpg
+O144,Crimson Silk Sherwani,Male,Festive,3800,M|L|XL,static/images/crimson_sherwani.jpg
+O145,Pearl White Kurti Set,Female,Wedding,2000,S|M|L|XL,static/images/pearl_kurti_set.jpg
+O146,Olive Green Shirt,Male,Casual,1100,S|M|L|XL,static/images/olive_green_shirt.jpg
+O147,Fuchsia Maxi Dress,Female,Party,2300,S|M|L,static/images/fuchsia_maxi.jpg
+O148,Powder Blue Button-Down,Male,Office,990,S|M|L|XL,static/images/powder_blue_office.jpg
+O149,Rose Pink Silk Saree,Female,Festive,2900,M|L|XL,static/images/rose_pink_saree.jpg
+O150,Deep Maroon Bandhgala,Male,Wedding,4300,M|L|XL,static/images/deep_maroon_bandhgala.jpg
+O151,Designer Co-ord Set,Female,Casual,3800,S|M|L|XL,static/images/designer_coord.jpg
+O152,Luxury Embroidered Loungewear,Female,Casual,4500,M|L|XL,static/images/luxury_loungewear.jpg
+O153,Premium Linen Coord Set,Female,Casual,3500,S|M|L|XL,static/images/premium_linen_coord.jpg
+O154,Designer Kurta & Palazzo,Female,Casual,4200,S|M|L|XL,static/images/designer_kurta_palazzo.jpg
+O155,Premium Linen Blazer Set,Male,Casual,3800,S|M|L|XL,static/images/premium_linen_blazer.jpg
+O156,Branded T-shirt,Male,Casual,4200,M|L|XL,static/images/branded_tshirt.jpg
+O157,Luxury Linen Shirt,Male,Casual,3500,S|M|L|XL,static/images/luxury_linen_set.jpg
+O158,Simple Black Party Dress,Female,Party,1100,S|M|L|XL,static/images/simple_black_dress.jpg
+O159,Printed Skirt & Top,Female,Party,1300,S|M|L|XL,static/images/printed_skirt_top.jpg
+O160,Floral Party Dress,Female,Party,900,S|M|L|XL,static/images/floral_party_dress.jpg
+O161,Pink Mini Dress,Female,Party,1400,S|M|L|XL,static/images/pink_ruffle_dress.jpg
+O162,Casual Party Shirt,Male,Party,900,S|M|L|XL,static/images/casual_party_shirt.jpg
+O163,Slim Fit Shirt,Male,Party,1100,S|M|L|XL,static/images/slim_fit_shirt.jpg
+O164,Cotton Blazer,Male,Party,1400,S|M|L|XL,static/images/cotton_blazer_jeans.jpg
+O165,Simple Cotton Saree,Female,Wedding,1200,S|M|L|XL,static/images/simple_cotton_saree.jpg
+O166,Budget Salwar Set,Female,Wedding,1100,S|M|L|XL,static/images/budget_salwar.jpg
+O167,Plain Kurti & Dupatta,Female,Wedding,800,S|M|L|XL,static/images/plain_kurti_dupatta.jpg
+O168,Simple Kurta,Male,Wedding,1000,S|M|L|XL,static/images/simple_kurta_pajama.jpg
+O169,Cotton Dhoti,Male,Wedding,900,S|M|L|XL,static/images/white_cotton_dhoti.jpg
+O170,Printed Kurta Set,Male,Wedding,1100,S|M|L|XL,static/images/printed_kurta_wedding.jpg
+O171,Simple Cotton Salwar,Female,Festive,1100,S|M|L|XL,static/images/simple_cotton_salwar.jpg
+O172,Basic Kurti,Female,Festive,900,S|M|L|XL,static/images/basic_kurti_churidar.jpg
+O173,Printed Festive Kurti,Female,Festive,1300,S|M|L|XL,static/images/printed_festive_kurti.jpg
+O174,Plain Kurta Pajama,Male,Festive,900,S|M|L|XL,static/images/plain_kurta_pajama.jpg
+O175,Printed Cotton Kurta,Male,Festive,1100,S|M|L|XL,static/images/printed_cotton_kurta.jpg
+O176,Premium Party Gown,Female,Party,3800,S|M|L|XL,static/images/premium_party_gown.jpg
+O177,Luxury Sequin Dress,Female,Party,4500,M|L|XL,static/images/luxury_sequin_dress.jpg
+O178,Designer Party Suit,Male,Party,4200,M|L|XL,static/images/designer_party_suit.jpg
+O179,Luxury Tuxedo Set,Male,Party,5000,M|L|XL,static/images/luxury_tuxedo.jpg
+O180,Premium Office Suit,Female,Office,4500,S|M|L|XL,static/images/premium_office_suit.jpg
+O181,Casual v-neck,Female,Casual,1600,S|M|L|XL,static/images/v_neck_dress.jpg
+O182,Boho Printed Maxi Dress,Female,Casual,1800,S|M|L|XL,static/images/boho_maxi_dress.jpg
+O183,Checkered Shirt,Female,Casual,2000,S|M|L|XL,static/images/checkered_palazzo.jpg
+O184,Relaxed Blue Top,Female,Casual,2500,S|M|L|XL,static/images/blue_top.jpg
+O185,Casual Henley,Male,Casual,1600,S|M|L|XL,static/images/casual_chinos_henley.jpg
+O186,Slim Fit Casual Blazer,Male,Casual,2000,S|M|L|XL,static/images/slim_casual_blazer.jpg
+O187,Printed Kurta,Male,Casual,1800,S|M|L|XL,static/images/printed_kurta_track.jpg
+O188,Relaxed Linen Shirt,Male,Casual,2400,S|M|L|XL,static/images/relaxed_linen_shirt.jpg
